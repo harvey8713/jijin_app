@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>基金收益查询</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .summary-value.profit {
+            color: #e74c3c;
+        }
+
+        .summary-value.loss {
+            color: #2ecc71;
+        }
+
+        .update-time {
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            margin-top: 12px;
+        }
+
+        .fund-list {
+            padding: 12px;
+        }
+
+        .fund-card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .fund-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .fund-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .fund-code {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .fund-profit {
+            text-align: right;
+        }
+
+        .fund-profit-value {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .fund-profit-rate {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .fund-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .fund-detail-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .fund-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #2a2a4a;
+        }
+
+        .btn-small {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .btn-small:hover {
+            color: #fff;
+        }
+
+        .btn-small.delete:hover {
+            color: #e74c3c;
+        }
+
+        .btn-small.add-position {
+            color: #667eea;
+        }
+
+        .add-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #16213e;
+            border: 1px solid #2a2a4a;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn.loading {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #16213e;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group .hint {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-cancel {
+            background: #2a2a4a;
+            color: #888;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state p {
+            margin-bottom: 8px;
+        }
+
+        .profit { color: #e74c3c; }
+        .loss { color: #2ecc71; }
+
+        .loading-text {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>我的基金</h1>
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-label">持仓市值</div>
+                <div class="summary-value" id="totalValue">--</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">今日收益</div>
+                <div class="summary-value" id="todayProfit">--</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">累计收益</div>
+                <div class="summary-value" id="totalProfit">--</div>
+            </div>
+        </div>
+        <div class="update-time" id="updateTime">点击右下角刷新按钮更新数据</div>
+    </div>
+
+    <div class="fund-list" id="fundList">
+        <div class="empty-state">
+            <p>暂无持仓</p>
+            <p>点击右下角 + 添加基金</p>
+        </div>
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">↻</button>
+    <button class="add-btn" onclick="showAddModal()">+</button>
+
+    <!-- 添加/编辑弹窗 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">添加持仓</h2>
+            <div class="form-group">
+                <label>基金代码</label>
+                <input type="text" id="fundCode" placeholder="如：000001" maxlength="6">
+            </div>
+            <div class="form-group">
+                <label>买入金额（元）</label>
+                <input type="number" id="buyAmount" placeholder="如：10000" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>买入净值</label>
+                <input type="number" id="buyNav" placeholder="如：1.2345" step="0.0001">
+                <div class="hint">可从基金交易记录中查看</div>
+            </div>
+            <div class="form-group">
+                <label>买入日期</label>
+                <input type="date" id="buyDate">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideModal()">取消</button>
+                <button class="btn-confirm" onclick="saveFund()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加仓弹窗 -->
+    <div class="modal-overlay" id="addPositionModal">
+        <div class="modal">
+            <h2>加仓 - <span id="addPositionFundName"></span></h2>
+            <div class="form-group">
+                <label>加仓金额（元）</label>
+                <input type="number" id="addPositionAmount" placeholder="如：5000" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>净值确认日期</label>
+                <input type="date" id="addPositionDate">
+                <div class="hint">15:00前申购按当日净值，15:00后按下一交易日净值</div>
+            </div>
+            <div id="addPositionStatus" style="font-size: 12px; color: #888; margin-top: 8px;"></div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideAddPositionModal()">取消</button>
+                <button class="btn-confirm" id="addPositionConfirmBtn" onclick="confirmAddPosition()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        const STORAGE_KEY = 'fund_holdings';
+        let holdings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        let fundDataCache = {};
+        let editingIndex = -1;
+        let addPositionIndex = -1;
+
+        // 初始化持仓数据（如果为空则导入）
+        function initHoldings() {
+            if (holdings.length === 0) {
+                // 根据图片信息：投入本金 = 持有金额 - 持有收益
+                const initialData = [
+                    { code: '003625', amount: 3000, buyNav: 5.4178, buyDate: '2025-01-01' },      // 创金合信资源股票发起式C
+                    { code: '020601', amount: 3000, buyNav: 1.0366, buyDate: '2025-01-01' },      // 国泰中证A500ETF联接C
+                    { code: '019858', amount: 1500, buyNav: 1.0366, buyDate: '2025-01-01' },      // 华泰柏瑞中证A500ETF联接C
+                    { code: '022439', amount: 1000, buyNav: 0.9397, buyDate: '2025-01-01' },      // 国泰中证港股通科技ETF发起联接C
+                    { code: '021225', amount: 1500, buyNav: 1.0365, buyDate: '2025-01-01' },      // 易方达中证A500ETF联接C
+                    { code: '017306', amount: 1000, buyNav: 0.9901, buyDate: '2025-01-01' },      // 天弘中证全指运输ETF联接C
+                    { code: '501225', amount: 500, buyNav: 0.4541, buyDate: '2025-01-01' },       // 华泰柏瑞中证光伏产业ETF联接C
+                    { code: '020554', amount: 1500, buyNav: 1.0366, buyDate: '2025-01-01' },      // 万家中证A500指数C
+                    { code: '019326', amount: 1500, buyNav: 1.0366, buyDate: '2025-01-01' },      // 摩根中证A500ETF联接C
+                    { code: '014424', amount: 1000, buyNav: 1.5765, buyDate: '2025-01-01' },      // 富国上海金ETF联接C
+                ];
+                holdings = initialData;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+            if (holdings.length > 0) {
+                refreshAll();
+            }
+        });
+
+        // 获取基金实时估值
+        async function getFundEstimate(code) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                let resolved = false;
+
+                // 天天基金API使用固定的回调函数名 jsonpgz
+                const originalCallback = window.jsonpgz;
+                window.jsonpgz = (data) => {
+                    resolved = true;
+                    window.jsonpgz = originalCallback;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve(data);
+                };
+
+                script.onerror = () => {
+                    window.jsonpgz = originalCallback;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    reject(new Error('加载失败'));
+                };
+
+                script.src = `https://fundgz.1234567.com.cn/js/${code}.js?rt=${Date.now()}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (!resolved) {
+                        window.jsonpgz = originalCallback;
+                        if (script.parentNode) {
+                            document.body.removeChild(script);
+                        }
+                        reject(new Error('请求超时'));
+                    }
+                }, 10000);
+            });
+        }
+
+        // 获取真实净值（收盘后使用）
+        async function getRealNav(code) {
+            return new Promise((resolve) => {
+                const script = document.createElement('script');
+                const originalApidata = window.apidata;
+
+                script.onload = () => {
+                    try {
+                        const data = window.apidata;
+                        window.apidata = originalApidata;
+                        if (script.parentNode) {
+                            document.body.removeChild(script);
+                        }
+
+                        if (data && data.content) {
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(data.content, 'text/html');
+                            const firstRow = doc.querySelector('tbody tr');
+                            if (firstRow) {
+                                const cells = firstRow.querySelectorAll('td');
+                                if (cells.length >= 4) {
+                                    const date = cells[0].textContent.trim();
+                                    const nav = parseFloat(cells[1].textContent.trim());
+                                    const changeRate = cells[3].textContent.trim().replace('%', '');
+                                    resolve({ date, nav, changeRate: parseFloat(changeRate) });
+                                    return;
+                                }
+                            }
+                        }
+                        resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+
+                script.onerror = () => {
+                    window.apidata = originalApidata;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve(null);
+                };
+
+                script.src = `https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code=${code}&page=1&per=1&_=${Date.now()}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve(null);
+                }, 10000);
+            });
+        }
+
+        // 刷新所有基金数据（串行请求，因为回调函数名固定）
+        async function refreshAll() {
+            const btn = document.getElementById('refreshBtn');
+            btn.classList.add('loading');
+
+            const today = new Date().toISOString().split('T')[0];
+
+            for (const holding of holdings) {
+                try {
+                    // 获取估值数据
+                    const estimateData = await getFundEstimate(holding.code);
+                    fundDataCache[holding.code] = estimateData;
+
+                    // 获取真实净值，如果是今天的就用真实数据覆盖
+                    const realData = await getRealNav(holding.code);
+                    if (realData && realData.date === today) {
+                        fundDataCache[holding.code].gsz = realData.nav.toString();
+                        fundDataCache[holding.code].gszzl = realData.changeRate.toString();
+                        fundDataCache[holding.code].isReal = true; // 标记为真实净值
+                    }
+                } catch (e) {
+                    console.error(`获取 ${holding.code} 失败:`, e);
+                }
+            }
+
+            btn.classList.remove('loading');
+            renderList();
+            updateSummary();
+
+            document.getElementById('updateTime').textContent =
+                `更新时间: ${new Date().toLocaleTimeString()}`;
+        }
+
+        // 计算收益
+        function calculateProfit(holding) {
+            const data = fundDataCache[holding.code];
+            if (!data) {
+                return { currentValue: 0, profit: 0, profitRate: 0, todayProfit: 0 };
+            }
+
+            const shares = holding.amount / holding.buyNav; // 持有份额
+            const currentNav = parseFloat(data.gsz); // 当前估值
+            const yesterdayNav = parseFloat(data.dwjz); // 昨日净值
+
+            const currentValue = shares * currentNav; // 当前市值
+            const profit = currentValue - holding.amount; // 累计收益
+            const profitRate = (profit / holding.amount) * 100; // 收益率
+            const todayProfit = shares * (currentNav - yesterdayNav); // 今日收益
+
+            return { currentValue, profit, profitRate, todayProfit, shares, currentNav };
+        }
+
+        // 渲染列表
+        function renderList() {
+            const container = document.getElementById('fundList');
+
+            if (holdings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>暂无持仓</p>
+                        <p>点击右下角 + 添加基金</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = holdings.map((holding, index) => {
+                const data = fundDataCache[holding.code];
+                const calc = calculateProfit(holding);
+                const profitClass = calc.profit >= 0 ? 'profit' : 'loss';
+                const todayClass = calc.todayProfit >= 0 ? 'profit' : 'loss';
+                const dayChangeRate = data ? parseFloat(data.gszzl) : 0;
+                const dayChangeClass = dayChangeRate >= 0 ? 'profit' : 'loss';
+                const navLabel = data && data.isReal ? '净值' : '估值';
+
+                return `
+                    <div class="fund-card">
+                        <div class="fund-header">
+                            <div>
+                                <div class="fund-name">${data ? data.name : '加载中...'}</div>
+                                <div class="fund-code">${holding.code} <span class="${dayChangeClass}">${dayChangeRate >= 0 ? '+' : ''}${dayChangeRate.toFixed(2)}%</span> <span style="color:#666;font-size:10px;">${navLabel}</span></div>
+                            </div>
+                            <div class="fund-profit">
+                                <div class="fund-profit-value ${profitClass}">
+                                    ${calc.profit >= 0 ? '+' : ''}${calc.profit.toFixed(2)}
+                                </div>
+                                <div class="fund-profit-rate ${profitClass}">
+                                    ${calc.profitRate >= 0 ? '+' : ''}${calc.profitRate.toFixed(2)}%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="fund-details">
+                            <div class="fund-detail-item">
+                                <span>持仓市值</span>
+                                <span>${calc.currentValue.toFixed(2)}</span>
+                            </div>
+                            <div class="fund-detail-item">
+                                <span>今日收益</span>
+                                <span class="${todayClass}">${calc.todayProfit >= 0 ? '+' : ''}${calc.todayProfit.toFixed(2)}</span>
+                            </div>
+                            <div class="fund-detail-item">
+                                <span>持有份额</span>
+                                <span>${calc.shares ? calc.shares.toFixed(2) : '--'}</span>
+                            </div>
+                            <div class="fund-detail-item">
+                                <span>当前净值</span>
+                                <span>${calc.currentNav ? calc.currentNav.toFixed(4) : '--'}</span>
+                            </div>
+                            <div class="fund-detail-item">
+                                <span>买入金额</span>
+                                <span>${holding.amount.toFixed(2)}</span>
+                            </div>
+                            <div class="fund-detail-item">
+                                <span>买入净值</span>
+                                <span>${holding.buyNav.toFixed(4)}</span>
+                            </div>
+                        </div>
+                        <div class="fund-actions">
+                            <button class="btn-small add-position" onclick="showAddPositionModal(${index})">加仓</button>
+                            <button class="btn-small" onclick="editFund(${index})">编辑</button>
+                            <button class="btn-small delete" onclick="deleteFund(${index})">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 更新汇总
+        function updateSummary() {
+            let totalValue = 0;
+            let todayProfit = 0;
+            let totalProfit = 0;
+
+            holdings.forEach(holding => {
+                const calc = calculateProfit(holding);
+                totalValue += calc.currentValue;
+                todayProfit += calc.todayProfit;
+                totalProfit += calc.profit;
+            });
+
+            const totalValueEl = document.getElementById('totalValue');
+            const todayProfitEl = document.getElementById('todayProfit');
+            const totalProfitEl = document.getElementById('totalProfit');
+
+            totalValueEl.textContent = totalValue.toFixed(2);
+
+            todayProfitEl.textContent = `${todayProfit >= 0 ? '+' : ''}${todayProfit.toFixed(2)}`;
+            todayProfitEl.className = `summary-value ${todayProfit >= 0 ? 'profit' : 'loss'}`;
+
+            totalProfitEl.textContent = `${totalProfit >= 0 ? '+' : ''}${totalProfit.toFixed(2)}`;
+            totalProfitEl.className = `summary-value ${totalProfit >= 0 ? 'profit' : 'loss'}`;
+        }
+
+        // 显示添加弹窗
+        function showAddModal() {
+            editingIndex = -1;
+            document.getElementById('modalTitle').textContent = '添加持仓';
+            document.getElementById('fundCode').value = '';
+            document.getElementById('buyAmount').value = '';
+            document.getElementById('buyNav').value = '';
+            document.getElementById('buyDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('fundCode').disabled = false;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        // 编辑基金
+        function editFund(index) {
+            editingIndex = index;
+            const holding = holdings[index];
+            document.getElementById('modalTitle').textContent = '编辑持仓';
+            document.getElementById('fundCode').value = holding.code;
+            document.getElementById('fundCode').disabled = true;
+            document.getElementById('buyAmount').value = holding.amount;
+            document.getElementById('buyNav').value = holding.buyNav;
+            document.getElementById('buyDate').value = holding.buyDate;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        // 隐藏弹窗
+        function hideModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // 保存基金
+        async function saveFund() {
+            const code = document.getElementById('fundCode').value.trim();
+            const amount = parseFloat(document.getElementById('buyAmount').value);
+            const buyNav = parseFloat(document.getElementById('buyNav').value);
+            const buyDate = document.getElementById('buyDate').value;
+
+            if (!code || code.length !== 6) {
+                alert('请输入6位基金代码');
+                return;
+            }
+            if (!amount || amount <= 0) {
+                alert('请输入有效的买入金额');
+                return;
+            }
+            if (!buyNav || buyNav <= 0) {
+                alert('请输入有效的买入净值');
+                return;
+            }
+            if (!buyDate) {
+                alert('请选择买入日期');
+                return;
+            }
+
+            const holding = { code, amount, buyNav, buyDate };
+
+            if (editingIndex >= 0) {
+                holdings[editingIndex] = holding;
+            } else {
+                // 检查是否已存在
+                const exists = holdings.find(h => h.code === code);
+                if (exists) {
+                    alert('该基金已存在，请编辑现有持仓');
+                    return;
+                }
+                holdings.push(holding);
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+            hideModal();
+            renderList();
+            refreshAll();
+        }
+
+        // 删除基金
+        function deleteFund(index) {
+            if (confirm('确定删除该持仓？')) {
+                holdings.splice(index, 1);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+                delete fundDataCache[holdings[index]?.code];
+                renderList();
+                updateSummary();
+            }
+        }
+
+        // 点击遮罩关闭弹窗
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modalOverlay') {
+                hideModal();
+            }
+        });
+
+        document.getElementById('addPositionModal').addEventListener('click', (e) => {
+            if (e.target.id === 'addPositionModal') {
+                hideAddPositionModal();
+            }
+        });
+
+        // 获取历史净值
+        async function getHistoryNav(code, date) {
+            return new Promise((resolve) => {
+                const script = document.createElement('script');
+
+                // 保存原有的apidata
+                const originalApidata = window.apidata;
+
+                script.onload = () => {
+                    try {
+                        const data = window.apidata;
+                        window.apidata = originalApidata;
+                        if (script.parentNode) {
+                            document.body.removeChild(script);
+                        }
+
+                        if (data && data.content) {
+                            // 解析HTML表格获取净值
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(data.content, 'text/html');
+                            const rows = doc.querySelectorAll('tbody tr');
+
+                            for (const row of rows) {
+                                const cells = row.querySelectorAll('td');
+                                if (cells.length >= 2) {
+                                    const rowDate = cells[0].textContent.trim();
+                                    const nav = parseFloat(cells[1].textContent.trim());
+                                    if (rowDate === date) {
+                                        resolve(nav);
+                                        return;
+                                    }
+                                }
+                            }
+                            // 如果找不到精确日期，返回最近的净值
+                            const firstRow = doc.querySelector('tbody tr');
+                            if (firstRow) {
+                                const cells = firstRow.querySelectorAll('td');
+                                if (cells.length >= 2) {
+                                    resolve(parseFloat(cells[1].textContent.trim()));
+                                    return;
+                                }
+                            }
+                        }
+                        resolve(null);
+                    } catch (e) {
+                        console.error('解析历史净值失败:', e);
+                        resolve(null);
+                    }
+                };
+
+                script.onerror = () => {
+                    window.apidata = originalApidata;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve(null);
+                };
+
+                script.src = `https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code=${code}&page=1&per=30&_=${Date.now()}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve(null);
+                }, 10000);
+            });
+        }
+
+        // 获取净值确认日期（考虑15:00截止和周末）
+        function getNavConfirmDate() {
+            const now = new Date();
+            const hour = now.getHours();
+            const day = now.getDay(); // 0=周日, 6=周六
+
+            let confirmDate = new Date(now);
+
+            // 周六
+            if (day === 6) {
+                confirmDate.setDate(confirmDate.getDate() + 2); // 下周一
+            }
+            // 周日
+            else if (day === 0) {
+                confirmDate.setDate(confirmDate.getDate() + 1); // 下周一
+            }
+            // 周一到周五
+            else {
+                if (hour >= 15) {
+                    // 15:00后，下一个交易日
+                    if (day === 5) {
+                        confirmDate.setDate(confirmDate.getDate() + 3); // 周五15点后 -> 下周一
+                    } else {
+                        confirmDate.setDate(confirmDate.getDate() + 1); // 明天
+                    }
+                }
+                // 15:00前就是今天
+            }
+
+            return confirmDate.toISOString().split('T')[0];
+        }
+
+        // 显示加仓弹窗
+        function showAddPositionModal(index) {
+            addPositionIndex = index;
+            const holding = holdings[index];
+            const data = fundDataCache[holding.code];
+
+            document.getElementById('addPositionFundName').textContent = data ? data.name : holding.code;
+            document.getElementById('addPositionAmount').value = '';
+            document.getElementById('addPositionDate').value = getNavConfirmDate();
+            document.getElementById('addPositionStatus').textContent = '';
+            document.getElementById('addPositionConfirmBtn').disabled = false;
+            document.getElementById('addPositionModal').classList.add('active');
+        }
+
+        // 隐藏加仓弹窗
+        function hideAddPositionModal() {
+            document.getElementById('addPositionModal').classList.remove('active');
+            addPositionIndex = -1;
+        }
+
+        // 确认加仓
+        async function confirmAddPosition() {
+            const amount = parseFloat(document.getElementById('addPositionAmount').value);
+            const date = document.getElementById('addPositionDate').value;
+            const statusEl = document.getElementById('addPositionStatus');
+            const confirmBtn = document.getElementById('addPositionConfirmBtn');
+
+            if (!amount || amount <= 0) {
+                alert('请输入有效的加仓金额');
+                return;
+            }
+            if (!date) {
+                alert('请选择加仓日期');
+                return;
+            }
+
+            const holding = holdings[addPositionIndex];
+
+            statusEl.textContent = '正在获取历史净值...';
+            statusEl.style.color = '#667eea';
+            confirmBtn.disabled = true;
+
+            // 获取加仓日期的净值
+            const nav = await getHistoryNav(holding.code, date);
+
+            if (!nav) {
+                statusEl.textContent = '无法获取该日期净值，请手动输入或选择其他日期';
+                statusEl.style.color = '#e74c3c';
+                confirmBtn.disabled = false;
+                return;
+            }
+
+            statusEl.textContent = `获取到净值: ${nav.toFixed(4)}，正在计算...`;
+
+            // 计算新的平均成本
+            // 原有份额
+            const oldShares = holding.amount / holding.buyNav;
+            // 新增份额
+            const newShares = amount / nav;
+            // 总份额
+            const totalShares = oldShares + newShares;
+            // 总金额
+            const totalAmount = holding.amount + amount;
+            // 新的平均成本 = 总金额 / 总份额
+            const newAvgNav = totalAmount / totalShares;
+
+            // 更新持仓
+            holding.amount = totalAmount;
+            holding.buyNav = newAvgNav;
+
+            // 记录加仓历史（可选）
+            if (!holding.history) {
+                holding.history = [];
+            }
+            holding.history.push({
+                date: date,
+                amount: amount,
+                nav: nav,
+                type: 'add'
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+
+            statusEl.textContent = `加仓成功！新成本价: ${newAvgNav.toFixed(4)}`;
+            statusEl.style.color = '#2ecc71';
+
+            setTimeout(() => {
+                hideAddPositionModal();
+                renderList();
+                updateSummary();
+            }, 1000);
+        }
+
+        // 自动刷新（每分钟）
+        setInterval(() => {
+            if (holdings.length > 0) {
+                refreshAll();
+            }
+        }, 60000);
+    </script>
+</body>
+</html>
