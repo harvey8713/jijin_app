@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#1a1a2e">
+    <meta name="theme-color" content="#667eea">
     <title>基金收益查询</title>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
@@ -18,19 +18,19 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #1a1a2e;
-            color: #eee;
+            background: #f5f5f5;
+            color: #333;
             min-height: 100vh;
             padding-bottom: 80px;
         }
 
         .header {
-            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             padding: 20px 16px;
             position: sticky;
             top: 0;
             z-index: 100;
-            border-bottom: 1px solid #2a2a4a;
+            color: #fff;
         }
 
         .header h1 {
@@ -51,7 +51,7 @@
 
         .summary-label {
             font-size: 12px;
-            color: #888;
+            color: rgba(255,255,255,0.8);
             margin-bottom: 4px;
         }
 
@@ -71,7 +71,7 @@
         .update-time {
             text-align: center;
             font-size: 11px;
-            color: #666;
+            color: rgba(255,255,255,0.7);
             margin-top: 12px;
         }
 
@@ -80,11 +80,11 @@
         }
 
         .fund-card {
-            background: #16213e;
+            background: #fff;
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 12px;
-            border: 1px solid #2a2a4a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
 
         .fund-header {
@@ -102,7 +102,7 @@
 
         .fund-code {
             font-size: 12px;
-            color: #888;
+            color: #999;
         }
 
         .fund-profit {
@@ -124,7 +124,7 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
             font-size: 13px;
-            color: #aaa;
+            color: #666;
         }
 
         .fund-detail-item {
@@ -138,20 +138,20 @@
             gap: 12px;
             margin-top: 12px;
             padding-top: 12px;
-            border-top: 1px solid #2a2a4a;
+            border-top: 1px solid #eee;
         }
 
         .btn-small {
             background: none;
             border: none;
-            color: #888;
+            color: #999;
             font-size: 13px;
             cursor: pointer;
             padding: 4px 8px;
         }
 
         .btn-small:hover {
-            color: #fff;
+            color: #333;
         }
 
         .btn-small.delete:hover {
@@ -187,14 +187,15 @@
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: #16213e;
-            border: 1px solid #2a2a4a;
-            color: #888;
+            background: #fff;
+            border: 1px solid #eee;
+            color: #666;
             font-size: 20px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
         .refresh-btn.loading {
@@ -226,17 +227,18 @@
         }
 
         .modal {
-            background: #16213e;
+            background: #fff;
             border-radius: 16px;
             width: 100%;
             max-width: 400px;
             padding: 24px;
-            border: 1px solid #2a2a4a;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
         }
 
         .modal h2 {
             font-size: 18px;
             margin-bottom: 20px;
+            color: #333;
         }
 
         .form-group {
@@ -246,17 +248,17 @@
         .form-group label {
             display: block;
             font-size: 13px;
-            color: #888;
+            color: #666;
             margin-bottom: 6px;
         }
 
         .form-group input {
             width: 100%;
             padding: 12px;
-            border: 1px solid #2a2a4a;
+            border: 1px solid #ddd;
             border-radius: 8px;
-            background: #1a1a2e;
-            color: #fff;
+            background: #fff;
+            color: #333;
             font-size: 16px;
         }
 
@@ -267,7 +269,7 @@
 
         .form-group .hint {
             font-size: 11px;
-            color: #666;
+            color: #999;
             margin-top: 4px;
         }
 
@@ -287,8 +289,8 @@
         }
 
         .btn-cancel {
-            background: #2a2a4a;
-            color: #888;
+            background: #f5f5f5;
+            color: #666;
         }
 
         .btn-confirm {
@@ -299,7 +301,7 @@
         .empty-state {
             text-align: center;
             padding: 60px 20px;
-            color: #666;
+            color: #999;
         }
 
         .empty-state p {
@@ -310,8 +312,170 @@
         .loss { color: #2ecc71; }
 
         .loading-text {
-            color: #666;
+            color: #999;
             font-style: italic;
+        }
+
+        /* 分时图样式 */
+        .mini-chart {
+            height: 40px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        .mini-chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chart-modal.active {
+            display: flex;
+        }
+
+        .chart-container {
+            background: #fff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .chart-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .chart-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 200px;
+            background: #fafafa;
+            border-radius: 8px;
+            touch-action: none;
+        }
+
+        .chart-canvas-wrapper canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.8);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 10;
+            display: none;
+        }
+
+        .chart-crosshair {
+            position: absolute;
+            pointer-events: none;
+            display: none;
+        }
+
+        .chart-crosshair-v {
+            position: absolute;
+            width: 1px;
+            background: rgba(102, 126, 234, 0.5);
+            top: 20px;
+            bottom: 30px;
+        }
+
+        .chart-crosshair-h {
+            position: absolute;
+            height: 1px;
+            background: rgba(102, 126, 234, 0.5);
+            left: 50px;
+            right: 10px;
+        }
+
+        .chart-crosshair-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            transform: translate(-50%, -50%);
+        }
+
+        .no-data-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            font-size: 13px;
+        }
+
+        .chart-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chart-tab {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fff;
+            color: #666;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chart-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .chart-tab:hover:not(.active) {
+            border-color: #667eea;
+            color: #667eea;
         }
     </style>
 </head>
@@ -352,19 +516,17 @@
             <div class="form-group">
                 <label>基金代码</label>
                 <input type="text" id="fundCode" placeholder="如：000001" maxlength="6">
+                <div class="hint" id="fundNameHint"></div>
             </div>
             <div class="form-group">
-                <label>买入金额（元）</label>
-                <input type="number" id="buyAmount" placeholder="如：10000" step="0.01">
+                <label>持有金额（元）</label>
+                <input type="number" id="holdingValue" placeholder="当前市值，如：10500" step="0.01">
+                <div class="hint">从基金App中查看当前持有金额</div>
             </div>
             <div class="form-group">
-                <label>买入净值</label>
-                <input type="number" id="buyNav" placeholder="如：1.2345" step="0.0001">
-                <div class="hint">可从基金交易记录中查看</div>
-            </div>
-            <div class="form-group">
-                <label>买入日期</label>
-                <input type="date" id="buyDate">
+                <label>持有收益（元）</label>
+                <input type="number" id="holdingProfit" placeholder="累计盈亏，如：500 或 -200" step="0.01">
+                <div class="hint">盈利填正数，亏损填负数</div>
             </div>
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="hideModal()">取消</button>
@@ -394,13 +556,103 @@
         </div>
     </div>
 
+    <!-- 分时图弹窗 -->
+    <div class="chart-modal" id="chartModal">
+        <div class="chart-container">
+            <div class="chart-header">
+                <span class="chart-title" id="chartTitle">基金分时图</span>
+                <button class="chart-close" onclick="hideChartModal()">&times;</button>
+            </div>
+            <div class="chart-tabs">
+                <button class="chart-tab active" id="tabToday" onclick="switchChartTab('today')">当日分时</button>
+                <button class="chart-tab" id="tabHistory" onclick="switchChartTab('history')">3个月走势</button>
+            </div>
+            <div class="chart-info">
+                <span id="chartCurrentRate">当前: --</span>
+                <span id="chartTime">时间: --</span>
+            </div>
+            <div class="chart-canvas-wrapper" id="chartWrapper">
+                <canvas id="chartCanvas"></canvas>
+                <div class="no-data-hint" id="noDataHint">数据采集中，请稍后查看</div>
+                <div class="chart-crosshair" id="chartCrosshair">
+                    <div class="chart-crosshair-v" id="crosshairV"></div>
+                    <div class="chart-crosshair-h" id="crosshairH"></div>
+                    <div class="chart-crosshair-dot" id="crosshairDot"></div>
+                </div>
+                <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // 数据存储
         const STORAGE_KEY = 'fund_holdings';
+        const TREND_STORAGE_KEY = 'fund_trend_data';
         let holdings = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
         let fundDataCache = {};
+        let trendData = JSON.parse(localStorage.getItem(TREND_STORAGE_KEY) || '{}');
         let editingIndex = -1;
         let addPositionIndex = -1;
+        let currentChartCode = null;
+
+        // 获取今天的日期字符串
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // 获取最近的交易日（周一到周五）
+        function getLastTradingDay() {
+            const now = new Date();
+            const day = now.getDay(); // 0=周日, 6=周六
+            const daysToSubtract = day === 0 ? 2 : (day === 6 ? 1 : 0);
+            const tradingDay = new Date(now);
+            tradingDay.setDate(tradingDay.getDate() - daysToSubtract);
+            return tradingDay.toISOString().split('T')[0];
+        }
+
+        // 清理过期的趋势数据（保留最近交易日的数据）
+        function cleanOldTrendData() {
+            const lastTradingDay = getLastTradingDay();
+            const today = getTodayStr();
+            const newTrendData = {};
+            for (const code in trendData) {
+                // 保留今天或最近交易日的数据
+                if (trendData[code].date === today || trendData[code].date === lastTradingDay) {
+                    newTrendData[code] = trendData[code];
+                }
+            }
+            trendData = newTrendData;
+            localStorage.setItem(TREND_STORAGE_KEY, JSON.stringify(trendData));
+        }
+
+        // 获取某个基金的分时数据（优先今天，否则最近交易日）
+        function getTrendDataForCode(code) {
+            const today = getTodayStr();
+            const data = trendData[code];
+
+            if (data && data.points && data.points.length >= 2) {
+                return data;
+            }
+            return null;
+        }
+
+        // 记录趋势数据点
+        function recordTrendPoint(code, rate, time) {
+            const today = getTodayStr();
+            if (!trendData[code] || trendData[code].date !== today) {
+                trendData[code] = { date: today, points: [] };
+            }
+            // 避免重复记录同一时间点
+            const lastPoint = trendData[code].points[trendData[code].points.length - 1];
+            if (!lastPoint || lastPoint.time !== time) {
+                trendData[code].points.push({ time, rate: parseFloat(rate) });
+                // 限制最多保存360个点（6小时，每分钟一个）
+                if (trendData[code].points.length > 360) {
+                    trendData[code].points.shift();
+                }
+                localStorage.setItem(TREND_STORAGE_KEY, JSON.stringify(trendData));
+            }
+        }
 
         // 初始化持仓数据（如果为空则导入）
         function initHoldings() {
@@ -425,6 +677,7 @@
 
         // 初始化
         document.addEventListener('DOMContentLoaded', () => {
+            cleanOldTrendData();
             renderList();
             if (holdings.length > 0) {
                 refreshAll();
@@ -539,12 +792,23 @@
                     const estimateData = await getFundEstimate(holding.code);
                     fundDataCache[holding.code] = estimateData;
 
-                    // 获取真实净值，如果是今天的就用真实数据覆盖
+                    // 记录趋势数据点
+                    if (estimateData.gztime && estimateData.gszzl) {
+                        const time = estimateData.gztime.split(' ')[1]; // 提取时间部分 HH:MM
+                        recordTrendPoint(holding.code, estimateData.gszzl, time);
+                    }
+
+                    // 获取真实净值
                     const realData = await getRealNav(holding.code);
-                    if (realData && realData.date === today) {
-                        fundDataCache[holding.code].gsz = realData.nav.toString();
-                        fundDataCache[holding.code].gszzl = realData.changeRate.toString();
-                        fundDataCache[holding.code].isReal = true; // 标记为真实净值
+                    if (realData) {
+                        const lastTradingDay = getLastTradingDay();
+                        // 如果真实净值是今天或最近交易日的，用真实数据覆盖估值
+                        if (realData.date === today || realData.date === lastTradingDay) {
+                            fundDataCache[holding.code].gsz = realData.nav.toString();
+                            fundDataCache[holding.code].gszzl = realData.changeRate.toString();
+                            fundDataCache[holding.code].isReal = true; // 标记为真实净值
+                            fundDataCache[holding.code].navDate = realData.date; // 记录净值日期
+                        }
                     }
                 } catch (e) {
                     console.error(`获取 ${holding.code} 失败:`, e);
@@ -600,13 +864,14 @@
                 const dayChangeRate = data ? parseFloat(data.gszzl) : 0;
                 const dayChangeClass = dayChangeRate >= 0 ? 'profit' : 'loss';
                 const navLabel = data && data.isReal ? '净值' : '估值';
+                const navDateLabel = data && data.navDate && data.navDate !== getTodayStr() ? ` (${data.navDate.slice(5)})` : '';
 
                 return `
                     <div class="fund-card">
                         <div class="fund-header">
                             <div>
                                 <div class="fund-name">${data ? data.name : '加载中...'}</div>
-                                <div class="fund-code">${holding.code} <span class="${dayChangeClass}">${dayChangeRate >= 0 ? '+' : ''}${dayChangeRate.toFixed(2)}%</span> <span style="color:#666;font-size:10px;">${navLabel}</span></div>
+                                <div class="fund-code">${holding.code} <span class="${dayChangeClass}">${dayChangeRate >= 0 ? '+' : ''}${dayChangeRate.toFixed(2)}%</span> <span style="color:#666;font-size:10px;">${navLabel}${navDateLabel}</span></div>
                             </div>
                             <div class="fund-profit">
                                 <div class="fund-profit-value ${profitClass}">
@@ -616,6 +881,9 @@
                                     ${calc.profitRate >= 0 ? '+' : ''}${calc.profitRate.toFixed(2)}%
                                 </div>
                             </div>
+                        </div>
+                        <div class="mini-chart" onclick="showChartModal('${holding.code}')">
+                            <canvas id="miniChart_${holding.code}"></canvas>
                         </div>
                         <div class="fund-details">
                             <div class="fund-detail-item">
@@ -651,6 +919,13 @@
                     </div>
                 `;
             }).join('');
+
+            // 渲染迷你图表
+            setTimeout(() => {
+                holdings.forEach(holding => {
+                    drawMiniChart(holding.code);
+                });
+            }, 100);
         }
 
         // 更新汇总
@@ -684,9 +959,9 @@
             editingIndex = -1;
             document.getElementById('modalTitle').textContent = '添加持仓';
             document.getElementById('fundCode').value = '';
-            document.getElementById('buyAmount').value = '';
-            document.getElementById('buyNav').value = '';
-            document.getElementById('buyDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('holdingValue').value = '';
+            document.getElementById('holdingProfit').value = '';
+            document.getElementById('fundNameHint').textContent = '';
             document.getElementById('fundCode').disabled = false;
             document.getElementById('modalOverlay').classList.add('active');
         }
@@ -695,12 +970,24 @@
         function editFund(index) {
             editingIndex = index;
             const holding = holdings[index];
+            const data = fundDataCache[holding.code];
+            const calc = calculateProfit(holding);
+
             document.getElementById('modalTitle').textContent = '编辑持仓';
             document.getElementById('fundCode').value = holding.code;
             document.getElementById('fundCode').disabled = true;
-            document.getElementById('buyAmount').value = holding.amount;
-            document.getElementById('buyNav').value = holding.buyNav;
-            document.getElementById('buyDate').value = holding.buyDate;
+            document.getElementById('fundNameHint').textContent = data ? data.name : '';
+
+            // 显示当前市值和收益
+            // 如果有实时数据，显示计算后的值；否则显示存储的成本金额
+            if (calc.currentValue > 0) {
+                document.getElementById('holdingValue').value = calc.currentValue.toFixed(2);
+                document.getElementById('holdingProfit').value = calc.profit.toFixed(2);
+            } else {
+                // 没有实时数据时，显示成本金额，收益为0
+                document.getElementById('holdingValue').value = holding.amount.toFixed(2);
+                document.getElementById('holdingProfit').value = '0';
+            }
             document.getElementById('modalOverlay').classList.add('active');
         }
 
@@ -709,31 +996,94 @@
             document.getElementById('modalOverlay').classList.remove('active');
         }
 
+        // 基金代码输入时自动查询名称
+        document.getElementById('fundCode').addEventListener('input', async function() {
+            const code = this.value.trim();
+            const hintEl = document.getElementById('fundNameHint');
+
+            if (code.length === 6) {
+                hintEl.textContent = '查询中...';
+                hintEl.style.color = '#667eea';
+                try {
+                    const data = await getFundEstimate(code);
+                    hintEl.textContent = data.name;
+                    hintEl.style.color = '#2ecc71';
+                } catch (e) {
+                    hintEl.textContent = '未找到该基金';
+                    hintEl.style.color = '#e74c3c';
+                }
+            } else {
+                hintEl.textContent = '';
+            }
+        });
+
         // 保存基金
         async function saveFund() {
             const code = document.getElementById('fundCode').value.trim();
-            const amount = parseFloat(document.getElementById('buyAmount').value);
-            const buyNav = parseFloat(document.getElementById('buyNav').value);
-            const buyDate = document.getElementById('buyDate').value;
+            const holdingValue = parseFloat(document.getElementById('holdingValue').value);
+            const holdingProfit = parseFloat(document.getElementById('holdingProfit').value);
 
             if (!code || code.length !== 6) {
                 alert('请输入6位基金代码');
                 return;
             }
-            if (!amount || amount <= 0) {
-                alert('请输入有效的买入金额');
+            if (isNaN(holdingValue) || holdingValue <= 0) {
+                alert('请输入有效的持有金额');
                 return;
             }
-            if (!buyNav || buyNav <= 0) {
-                alert('请输入有效的买入净值');
-                return;
-            }
-            if (!buyDate) {
-                alert('请选择买入日期');
+            if (isNaN(holdingProfit)) {
+                alert('请输入持有收益（盈利填正数，亏损填负数）');
                 return;
             }
 
-            const holding = { code, amount, buyNav, buyDate };
+            // 计算成本金额 = 持有金额 - 持有收益
+            const costAmount = holdingValue - holdingProfit;
+            if (costAmount <= 0) {
+                alert('数据有误：成本金额不能为负数或零');
+                return;
+            }
+
+            // 获取当前净值来计算份额
+            let currentNav = null;
+
+            // 优先使用缓存中的真实净值
+            if (fundDataCache[code] && fundDataCache[code].isReal) {
+                currentNav = parseFloat(fundDataCache[code].gsz);
+            } else {
+                // 尝试获取真实净值
+                try {
+                    const realData = await getRealNav(code);
+                    if (realData && realData.nav) {
+                        currentNav = realData.nav;
+                    }
+                } catch (e) {
+                    console.error('获取真实净值失败:', e);
+                }
+
+                // 如果没有真实净值，使用估值
+                if (!currentNav) {
+                    try {
+                        const data = await getFundEstimate(code);
+                        currentNav = parseFloat(data.gsz);
+                        fundDataCache[code] = data;
+                    } catch (e) {
+                        alert('无法获取基金数据，请检查基金代码是否正确');
+                        return;
+                    }
+                }
+            }
+
+            // 计算持有份额 = 持有金额 / 当前净值
+            const shares = holdingValue / currentNav;
+            // 计算买入均价 = 成本金额 / 份额
+            const buyNav = costAmount / shares;
+
+            const holding = {
+                code,
+                amount: costAmount,  // 存储成本金额
+                buyNav: buyNav,      // 存储买入均价
+                buyDate: new Date().toISOString().split('T')[0]
+            };
 
             if (editingIndex >= 0) {
                 holdings[editingIndex] = holding;
@@ -846,6 +1196,70 @@
                 }, 10000);
             });
         }
+
+        // 获取3个月历史净值数据
+        async function getHistoryNavList(code) {
+            return new Promise((resolve) => {
+                const script = document.createElement('script');
+                const originalApidata = window.apidata;
+
+                script.onload = () => {
+                    try {
+                        const data = window.apidata;
+                        window.apidata = originalApidata;
+                        if (script.parentNode) {
+                            document.body.removeChild(script);
+                        }
+
+                        if (data && data.content) {
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(data.content, 'text/html');
+                            const rows = doc.querySelectorAll('tbody tr');
+                            const result = [];
+
+                            rows.forEach(row => {
+                                const cells = row.querySelectorAll('td');
+                                if (cells.length >= 4) {
+                                    const date = cells[0].textContent.trim();
+                                    const nav = parseFloat(cells[1].textContent.trim());
+                                    const changeRate = parseFloat(cells[3].textContent.trim().replace('%', '')) || 0;
+                                    result.push({ date, nav, changeRate });
+                                }
+                            });
+
+                            resolve(result.reverse()); // 按时间正序
+                        } else {
+                            resolve([]);
+                        }
+                    } catch (e) {
+                        console.error('解析历史净值失败:', e);
+                        resolve([]);
+                    }
+                };
+
+                script.onerror = () => {
+                    window.apidata = originalApidata;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve([]);
+                };
+
+                // 获取90个交易日数据（约3个月）
+                script.src = `https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code=${code}&page=1&per=90&_=${Date.now()}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve([]);
+                }, 15000);
+            });
+        }
+
+        // 历史数据缓存
+        let historyDataCache = {};
 
         // 获取净值确认日期（考虑15:00截止和周末）
         function getNavConfirmDate() {
@@ -978,6 +1392,673 @@
                 refreshAll();
             }
         }, 60000);
+
+        // 绘制迷你分时图
+        async function drawMiniChart(code) {
+            const canvas = document.getElementById(`miniChart_${code}`);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            ctx.scale(2, 2);
+
+            const width = rect.width;
+            const height = rect.height;
+
+            // 清空画布
+            ctx.clearRect(0, 0, width, height);
+
+            const data = getTrendDataForCode(code);
+
+            // 如果没有分时数据，尝试显示历史净值走势
+            if (!data || data.points.length < 2) {
+                // 获取历史数据
+                if (!historyDataCache[code]) {
+                    historyDataCache[code] = await getHistoryNavList(code);
+                }
+                const historyData = historyDataCache[code];
+
+                if (historyData && historyData.length >= 2) {
+                    // 绘制历史净值迷你图
+                    const navs = historyData.map(d => d.nav);
+                    const minNav = Math.min(...navs);
+                    const maxNav = Math.max(...navs);
+                    const range = maxNav - minNav || 0.01;
+
+                    const lastNav = navs[navs.length - 1];
+                    const firstNav = navs[0];
+                    const isUp = lastNav >= firstNav;
+
+                    ctx.strokeStyle = isUp ? '#e74c3c' : '#2ecc71';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+
+                    historyData.forEach((item, i) => {
+                        const x = (i / (historyData.length - 1)) * width;
+                        const y = height - ((item.nav - minNav) / range) * height;
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    });
+                    ctx.stroke();
+
+                    // 绘制渐变填充
+                    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+                    if (isUp) {
+                        gradient.addColorStop(0, 'rgba(231, 76, 60, 0.2)');
+                        gradient.addColorStop(1, 'rgba(231, 76, 60, 0)');
+                    } else {
+                        gradient.addColorStop(0, 'rgba(46, 204, 113, 0)');
+                        gradient.addColorStop(1, 'rgba(46, 204, 113, 0.2)');
+                    }
+
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    historyData.forEach((item, i) => {
+                        const x = (i / (historyData.length - 1)) * width;
+                        const y = height - ((item.nav - minNav) / range) * height;
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    });
+                    ctx.lineTo(width, height);
+                    ctx.lineTo(0, height);
+                    ctx.closePath();
+                    ctx.fill();
+                    return;
+                }
+
+                // 没有任何数据，显示占位线
+                ctx.strokeStyle = '#ddd';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(0, height / 2);
+                ctx.lineTo(width, height / 2);
+                ctx.stroke();
+                return;
+            }
+
+            const points = data.points;
+            const rates = points.map(p => p.rate);
+            const minRate = Math.min(...rates, 0);
+            const maxRate = Math.max(...rates, 0);
+            const range = Math.max(maxRate - minRate, 0.1);
+
+            // 绘制零线
+            const zeroY = height - ((0 - minRate) / range) * height;
+            ctx.strokeStyle = '#eee';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(0, zeroY);
+            ctx.lineTo(width, zeroY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 绘制趋势线
+            const lastRate = rates[rates.length - 1];
+            ctx.strokeStyle = lastRate >= 0 ? '#e74c3c' : '#2ecc71';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+
+            points.forEach((point, i) => {
+                const x = (i / (points.length - 1)) * width;
+                const y = height - ((point.rate - minRate) / range) * height;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // 绘制渐变填充
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            if (lastRate >= 0) {
+                gradient.addColorStop(0, 'rgba(231, 76, 60, 0.2)');
+                gradient.addColorStop(1, 'rgba(231, 76, 60, 0)');
+            } else {
+                gradient.addColorStop(0, 'rgba(46, 204, 113, 0)');
+                gradient.addColorStop(1, 'rgba(46, 204, 113, 0.2)');
+            }
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            points.forEach((point, i) => {
+                const x = (i / (points.length - 1)) * width;
+                const y = height - ((point.rate - minRate) / range) * height;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.lineTo(width, zeroY);
+            ctx.lineTo(0, zeroY);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 显示分时图弹窗
+        let currentChartTab = 'today';
+
+        function showChartModal(code) {
+            currentChartCode = code;
+            currentChartTab = 'today';
+            const data = fundDataCache[code];
+            document.getElementById('chartTitle').textContent = data ? data.name : code;
+            document.getElementById('tabToday').classList.add('active');
+            document.getElementById('tabHistory').classList.remove('active');
+            document.getElementById('chartModal').classList.add('active');
+            drawFullChart(code);
+        }
+
+        // 切换图表标签
+        async function switchChartTab(tab) {
+            currentChartTab = tab;
+            document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+            document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+
+            if (tab === 'history') {
+                await drawHistoryChart(currentChartCode);
+            } else {
+                drawFullChart(currentChartCode);
+            }
+        }
+
+        // 隐藏分时图弹窗
+        function hideChartModal() {
+            document.getElementById('chartModal').classList.remove('active');
+            currentChartCode = null;
+        }
+
+        // 点击弹窗背景关闭
+        document.getElementById('chartModal').addEventListener('click', (e) => {
+            if (e.target.id === 'chartModal') {
+                hideChartModal();
+            }
+        });
+
+        // 绘制完整分时图
+        function drawFullChart(code) {
+            const canvas = document.getElementById('chartCanvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = canvas.parentElement;
+            const rect = wrapper.getBoundingClientRect();
+
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            ctx.scale(2, 2);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = { top: 20, right: 10, bottom: 30, left: 45 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const data = getTrendDataForCode(code);
+            const noDataHint = document.getElementById('noDataHint');
+
+            if (!data || data.points.length < 2) {
+                noDataHint.textContent = '暂无分时数据';
+                noDataHint.style.display = 'block';
+                document.getElementById('chartCurrentRate').textContent = '当前: --';
+                document.getElementById('chartTime').textContent = '时间: --';
+                return;
+            }
+
+            noDataHint.style.display = 'none';
+
+            const points = data.points;
+            const dataDate = data.date;
+            const today = getTodayStr();
+            const isToday = dataDate === today;
+
+            const rates = points.map(p => p.rate);
+            const minRate = Math.min(...rates, 0);
+            const maxRate = Math.max(...rates, 0);
+            const absMax = Math.max(Math.abs(minRate), Math.abs(maxRate), 0.1);
+            const range = absMax * 2;
+
+            // 更新信息
+            const lastPoint = points[points.length - 1];
+            const rateClass = lastPoint.rate >= 0 ? 'profit' : 'loss';
+            document.getElementById('chartCurrentRate').innerHTML =
+                `涨跌: <span class="${rateClass}">${lastPoint.rate >= 0 ? '+' : ''}${lastPoint.rate.toFixed(2)}%</span>`;
+
+            // 显示日期（如果不是今天，显示具体日期）
+            const dateLabel = isToday ? '今日' : dataDate.slice(5); // MM-DD
+            document.getElementById('chartTime').textContent = `${dateLabel} ${lastPoint.time}`;
+
+            // 绘制网格和Y轴标签
+            ctx.strokeStyle = '#eee';
+            ctx.fillStyle = '#999';
+            ctx.font = '11px -apple-system';
+            ctx.textAlign = 'right';
+            ctx.lineWidth = 1;
+
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding.top + (i / ySteps) * chartHeight;
+                const rate = absMax - (i / ySteps) * range;
+
+                ctx.beginPath();
+                ctx.setLineDash([2, 2]);
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(width - padding.right, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillText(`${rate >= 0 ? '+' : ''}${rate.toFixed(2)}%`, padding.left - 5, y + 4);
+            }
+
+            // 绘制X轴时间标签
+            ctx.textAlign = 'center';
+            const timeLabels = ['09:30', '10:30', '11:30', '13:30', '14:30', '15:00'];
+            timeLabels.forEach((label, i) => {
+                const x = padding.left + (i / (timeLabels.length - 1)) * chartWidth;
+                ctx.fillText(label, x, height - 10);
+            });
+
+            // 绘制零线
+            const zeroY = padding.top + chartHeight / 2;
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, zeroY);
+            ctx.lineTo(width - padding.right, zeroY);
+            ctx.stroke();
+
+            // 绘制趋势线
+            ctx.strokeStyle = lastPoint.rate >= 0 ? '#e74c3c' : '#2ecc71';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            points.forEach((point, i) => {
+                const x = padding.left + (i / (points.length - 1)) * chartWidth;
+                const y = padding.top + ((absMax - point.rate) / range) * chartHeight;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // 绘制渐变填充
+            const gradient = ctx.createLinearGradient(0, padding.top, 0, padding.top + chartHeight);
+            if (lastPoint.rate >= 0) {
+                gradient.addColorStop(0, 'rgba(231, 76, 60, 0.3)');
+                gradient.addColorStop(0.5, 'rgba(231, 76, 60, 0)');
+                gradient.addColorStop(1, 'rgba(46, 204, 113, 0)');
+            } else {
+                gradient.addColorStop(0, 'rgba(231, 76, 60, 0)');
+                gradient.addColorStop(0.5, 'rgba(46, 204, 113, 0)');
+                gradient.addColorStop(1, 'rgba(46, 204, 113, 0.3)');
+            }
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            points.forEach((point, i) => {
+                const x = padding.left + (i / (points.length - 1)) * chartWidth;
+                const y = padding.top + ((absMax - point.rate) / range) * chartHeight;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            const lastX = padding.left + chartWidth;
+            ctx.lineTo(lastX, zeroY);
+            ctx.lineTo(padding.left, zeroY);
+            ctx.closePath();
+            ctx.fill();
+
+            // 绘制最后一个点
+            const lastPointX = padding.left + chartWidth;
+            const lastPointY = padding.top + ((absMax - lastPoint.rate) / range) * chartHeight;
+            ctx.fillStyle = lastPoint.rate >= 0 ? '#e74c3c' : '#2ecc71';
+            ctx.beginPath();
+            ctx.arc(lastPointX, lastPointY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 保存图表参数供交互使用
+            currentTodayChartParams = {
+                data: points,
+                dataDate: dataDate,
+                padding,
+                chartWidth,
+                chartHeight,
+                absMax,
+                range,
+                width,
+                height
+            };
+        }
+
+        // 当日分时图参数
+        let currentTodayChartParams = null;
+
+        // 绘制3个月历史走势图
+        async function drawHistoryChart(code) {
+            const canvas = document.getElementById('chartCanvas');
+            const ctx = canvas.getContext('2d');
+            const wrapper = canvas.parentElement;
+            const rect = wrapper.getBoundingClientRect();
+            const noDataHint = document.getElementById('noDataHint');
+
+            canvas.width = rect.width * 2;
+            canvas.height = rect.height * 2;
+            ctx.scale(2, 2);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = { top: 20, right: 10, bottom: 30, left: 50 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 显示加载中
+            noDataHint.textContent = '加载历史数据...';
+            noDataHint.style.display = 'block';
+
+            // 获取历史数据
+            if (!historyDataCache[code]) {
+                historyDataCache[code] = await getHistoryNavList(code);
+            }
+
+            const historyData = historyDataCache[code];
+
+            if (!historyData || historyData.length < 2) {
+                noDataHint.textContent = '暂无历史数据';
+                document.getElementById('chartCurrentRate').textContent = '净值: --';
+                document.getElementById('chartTime').textContent = '日期: --';
+                return;
+            }
+
+            noDataHint.style.display = 'none';
+
+            const navs = historyData.map(d => d.nav);
+            const minNav = Math.min(...navs);
+            const maxNav = Math.max(...navs);
+            const range = maxNav - minNav || 0.01;
+
+            // 计算3个月涨跌幅
+            const firstNav = historyData[0].nav;
+            const lastNav = historyData[historyData.length - 1].nav;
+            const totalChange = ((lastNav - firstNav) / firstNav * 100).toFixed(2);
+            const changeClass = totalChange >= 0 ? 'profit' : 'loss';
+
+            // 更新信息
+            document.getElementById('chartCurrentRate').innerHTML =
+                `最新净值: <span style="font-weight:600">${lastNav.toFixed(4)}</span>`;
+            document.getElementById('chartTime').innerHTML =
+                `3月涨幅: <span class="${changeClass}">${totalChange >= 0 ? '+' : ''}${totalChange}%</span>`;
+
+            // 绘制网格和Y轴标签
+            ctx.strokeStyle = '#eee';
+            ctx.fillStyle = '#999';
+            ctx.font = '11px -apple-system';
+            ctx.textAlign = 'right';
+            ctx.lineWidth = 1;
+
+            const ySteps = 4;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding.top + (i / ySteps) * chartHeight;
+                const nav = maxNav - (i / ySteps) * range;
+
+                ctx.beginPath();
+                ctx.setLineDash([2, 2]);
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(width - padding.right, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillText(nav.toFixed(4), padding.left - 5, y + 4);
+            }
+
+            // 绘制X轴日期标签
+            ctx.textAlign = 'center';
+            const dateCount = historyData.length;
+            const labelIndices = [0, Math.floor(dateCount / 3), Math.floor(dateCount * 2 / 3), dateCount - 1];
+            labelIndices.forEach(idx => {
+                if (idx < dateCount) {
+                    const x = padding.left + (idx / (dateCount - 1)) * chartWidth;
+                    const dateStr = historyData[idx].date.slice(5); // MM-DD
+                    ctx.fillText(dateStr, x, height - 10);
+                }
+            });
+
+            // 绘制净值曲线
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            historyData.forEach((item, i) => {
+                const x = padding.left + (i / (dateCount - 1)) * chartWidth;
+                const y = padding.top + ((maxNav - item.nav) / range) * chartHeight;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // 绘制渐变填充
+            const gradient = ctx.createLinearGradient(0, padding.top, 0, padding.top + chartHeight);
+            gradient.addColorStop(0, 'rgba(102, 126, 234, 0.3)');
+            gradient.addColorStop(1, 'rgba(102, 126, 234, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            historyData.forEach((item, i) => {
+                const x = padding.left + (i / (dateCount - 1)) * chartWidth;
+                const y = padding.top + ((maxNav - item.nav) / range) * chartHeight;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.lineTo(padding.left + chartWidth, padding.top + chartHeight);
+            ctx.lineTo(padding.left, padding.top + chartHeight);
+            ctx.closePath();
+            ctx.fill();
+
+            // 绘制最后一个点
+            const lastPointX = padding.left + chartWidth;
+            const lastPointY = padding.top + ((maxNav - lastNav) / range) * chartHeight;
+            ctx.fillStyle = '#667eea';
+            ctx.beginPath();
+            ctx.arc(lastPointX, lastPointY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 保存图表参数供交互使用
+            currentHistoryChartParams = {
+                data: historyData,
+                padding,
+                chartWidth,
+                chartHeight,
+                minNav,
+                maxNav,
+                range,
+                width,
+                height
+            };
+        }
+
+        // 历史图表参数
+        let currentHistoryChartParams = null;
+
+        // 图表交互事件
+        function setupChartInteraction() {
+            const wrapper = document.getElementById('chartWrapper');
+            const tooltip = document.getElementById('chartTooltip');
+            const crosshair = document.getElementById('chartCrosshair');
+            const crosshairV = document.getElementById('crosshairV');
+            const crosshairH = document.getElementById('crosshairH');
+            const crosshairDot = document.getElementById('crosshairDot');
+
+            function handleMove(clientX, clientY) {
+                const rect = wrapper.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                // 根据当前标签页选择参数
+                if (currentChartTab === 'history') {
+                    if (!currentHistoryChartParams) {
+                        crosshair.style.display = 'none';
+                        tooltip.style.display = 'none';
+                        return;
+                    }
+                    handleHistoryChartMove(x, y, rect);
+                } else {
+                    if (!currentTodayChartParams) {
+                        crosshair.style.display = 'none';
+                        tooltip.style.display = 'none';
+                        return;
+                    }
+                    handleTodayChartMove(x, y, rect);
+                }
+            }
+
+            // 处理历史图表交互
+            function handleHistoryChartMove(x, y, rect) {
+                const { data, padding, chartWidth, chartHeight, minNav, maxNav, range } = currentHistoryChartParams;
+
+                // 检查是否在图表区域内
+                if (x < padding.left || x > padding.left + chartWidth ||
+                    y < padding.top || y > padding.top + chartHeight) {
+                    crosshair.style.display = 'none';
+                    tooltip.style.display = 'none';
+                    return;
+                }
+
+                // 计算对应的数据点索引
+                const relativeX = x - padding.left;
+                const index = Math.round((relativeX / chartWidth) * (data.length - 1));
+                const clampedIndex = Math.max(0, Math.min(data.length - 1, index));
+                const item = data[clampedIndex];
+
+                // 计算数据点的精确位置
+                const pointX = padding.left + (clampedIndex / (data.length - 1)) * chartWidth;
+                const pointY = padding.top + ((maxNav - item.nav) / range) * chartHeight;
+
+                // 显示十字线
+                crosshair.style.display = 'block';
+                crosshairV.style.left = pointX + 'px';
+                crosshairH.style.top = pointY + 'px';
+                crosshairDot.style.left = pointX + 'px';
+                crosshairDot.style.top = pointY + 'px';
+
+                // 计算涨跌幅（相对于前一天）
+                let changeText = '';
+                if (clampedIndex > 0) {
+                    const prevNav = data[clampedIndex - 1].nav;
+                    const change = ((item.nav - prevNav) / prevNav * 100).toFixed(2);
+                    const changeClass = change >= 0 ? 'color:#e74c3c' : 'color:#2ecc71';
+                    changeText = `<br>涨跌: <span style="${changeClass}">${change >= 0 ? '+' : ''}${change}%</span>`;
+                }
+
+                // 显示提示框
+                tooltip.innerHTML = `${item.date}<br>净值: <b>${item.nav.toFixed(4)}</b>${changeText}`;
+                tooltip.style.display = 'block';
+
+                // 调整提示框位置
+                let tooltipX = pointX + 10;
+                let tooltipY = pointY - 50;
+                if (tooltipX + 100 > rect.width) tooltipX = pointX - 110;
+                if (tooltipY < 0) tooltipY = pointY + 10;
+
+                tooltip.style.left = tooltipX + 'px';
+                tooltip.style.top = tooltipY + 'px';
+            }
+
+            // 处理当日分时图交互
+            function handleTodayChartMove(x, y, rect) {
+                const { data, dataDate, padding, chartWidth, chartHeight, absMax, range } = currentTodayChartParams;
+
+                // 检查是否在图表区域内
+                if (x < padding.left || x > padding.left + chartWidth ||
+                    y < padding.top || y > padding.top + chartHeight) {
+                    crosshair.style.display = 'none';
+                    tooltip.style.display = 'none';
+                    return;
+                }
+
+                // 计算对应的数据点索引
+                const relativeX = x - padding.left;
+                const index = Math.round((relativeX / chartWidth) * (data.length - 1));
+                const clampedIndex = Math.max(0, Math.min(data.length - 1, index));
+                const item = data[clampedIndex];
+
+                // 计算数据点的精确位置
+                const pointX = padding.left + (clampedIndex / (data.length - 1)) * chartWidth;
+                const pointY = padding.top + ((absMax - item.rate) / range) * chartHeight;
+
+                // 显示十字线
+                crosshair.style.display = 'block';
+                crosshairV.style.left = pointX + 'px';
+                crosshairH.style.top = pointY + 'px';
+                crosshairDot.style.left = pointX + 'px';
+                crosshairDot.style.top = pointY + 'px';
+
+                // 涨跌幅颜色
+                const rateClass = item.rate >= 0 ? 'color:#e74c3c' : 'color:#2ecc71';
+
+                // 显示提示框
+                const dateLabel = dataDate.slice(5); // MM-DD
+                tooltip.innerHTML = `${dateLabel} ${item.time}<br>涨跌: <span style="${rateClass}"><b>${item.rate >= 0 ? '+' : ''}${item.rate.toFixed(2)}%</b></span>`;
+                tooltip.style.display = 'block';
+
+                // 调整提示框位置
+                let tooltipX = pointX + 10;
+                let tooltipY = pointY - 40;
+                if (tooltipX + 100 > rect.width) tooltipX = pointX - 110;
+                if (tooltipY < 0) tooltipY = pointY + 10;
+
+                tooltip.style.left = tooltipX + 'px';
+                tooltip.style.top = tooltipY + 'px';
+            }
+
+            function handleLeave() {
+                crosshair.style.display = 'none';
+                tooltip.style.display = 'none';
+            }
+
+            // 鼠标事件
+            wrapper.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+            wrapper.addEventListener('mouseleave', handleLeave);
+
+            // 触摸事件
+            wrapper.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                handleMove(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            wrapper.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                handleMove(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            wrapper.addEventListener('touchend', handleLeave);
+        }
+
+        // 初始化图表交互
+        setupChartInteraction();
     </script>
 </body>
 </html>
