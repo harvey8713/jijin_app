@@ -477,6 +477,248 @@
             border-color: #667eea;
             color: #667eea;
         }
+
+        /* 持仓详情样式 */
+        .holdings-modal {
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* 基金详情模态框样式 */
+        .fund-detail-modal {
+            max-width: 400px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .fund-detail-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .holdings-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .holdings-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .holdings-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .holdings-content {
+            min-height: 200px;
+        }
+
+        .holdings-list {
+            list-style: none;
+        }
+
+        .holdings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 2px solid #eee;
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .holdings-header-left {
+            flex: 1;
+        }
+
+        .holdings-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .holdings-header-change {
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .holdings-header-ratio {
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .holdings-header-diff {
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .holdings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .holdings-item:last-child {
+            border-bottom: none;
+        }
+
+        .holdings-item-left {
+            flex: 1;
+        }
+
+        .holdings-item-name {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .holdings-item-code {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .holdings-item-industry {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: #f0f0f0;
+            color: #666;
+            margin-left: 8px;
+        }
+
+        .holdings-item-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .holdings-item-change {
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .holdings-item-ratio {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .holdings-item-diff {
+            font-size: 13px;
+            font-weight: 500;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .loading-hint {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-hint {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* 饼图样式 */
+        .pie-chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 20px;
+        }
+
+        #pieChart {
+            display: block;
+        }
+
+        .pie-legend {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .pie-legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .pie-legend-item:last-child {
+            border-bottom: none;
+        }
+
+        .pie-legend-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pie-legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .pie-legend-value {
+            font-weight: 600;
+            color: #333;
+        }
     </style>
 </head>
 <body>
@@ -580,6 +822,36 @@
                     <div class="chart-crosshair-dot" id="crosshairDot"></div>
                 </div>
                 <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 持仓详情弹窗 -->
+    <div class="modal-overlay" id="holdingsModal">
+        <div class="modal holdings-modal">
+            <h2>持仓详情 - <span id="holdingsFundName"></span></h2>
+            <div class="holdings-tabs">
+                <button class="holdings-tab active" id="tabStocks" onclick="switchHoldingsTab('stocks')">重仓股</button>
+                <button class="holdings-tab" id="tabSectors" onclick="switchHoldingsTab('sectors')">资产配置</button>
+            </div>
+            <div class="holdings-content" id="holdingsContent">
+                <div class="loading-hint">加载中...</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="hideHoldingsModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 基金详情模态框 -->
+    <div class="modal-overlay" id="fundDetailModal" onclick="if(event.target === this) hideFundDetailModal()">
+        <div class="modal fund-detail-modal">
+            <div class="modal-header">
+                <h2 id="fundDetailName">基金详情</h2>
+                <button class="chart-close" onclick="hideFundDetailModal()">×</button>
+            </div>
+            <div class="fund-detail-grid" id="fundDetailContent">
+                <!-- 动态填充内容 -->
             </div>
         </div>
     </div>
@@ -868,7 +1140,7 @@
 
                 return `
                     <div class="fund-card">
-                        <div class="fund-header">
+                        <div class="fund-header" onclick="showFundDetailModal(${index})" style="cursor: pointer;">
                             <div>
                                 <div class="fund-name">${data ? data.name : '加载中...'}</div>
                                 <div class="fund-code">${holding.code} <span class="${dayChangeClass}">${dayChangeRate >= 0 ? '+' : ''}${dayChangeRate.toFixed(2)}%</span> <span style="color:#666;font-size:10px;">${navLabel}${navDateLabel}</span></div>
@@ -913,6 +1185,7 @@
                         </div>
                         <div class="fund-actions">
                             <button class="btn-small add-position" onclick="showAddPositionModal(${index})">加仓</button>
+                            <button class="btn-small" onclick="showHoldingsModal('${holding.code}')">持仓</button>
                             <button class="btn-small" onclick="editFund(${index})">编辑</button>
                             <button class="btn-small delete" onclick="deleteFund(${index})">删除</button>
                         </div>
@@ -1260,6 +1533,219 @@
 
         // 历史数据缓存
         let historyDataCache = {};
+
+        // 获取基金持仓股票数据
+        async function getFundHoldings(code) {
+            return new Promise((resolve) => {
+                const script = document.createElement('script');
+                const originalApidata = window.apidata;
+
+                script.onload = () => {
+                    try {
+                        const data = window.apidata;
+                        window.apidata = originalApidata;
+                        if (script.parentNode) {
+                            document.body.removeChild(script);
+                        }
+
+                        if (data && data.content) {
+                            const parser = new DOMParser();
+                            const doc = parser.parseFromString(data.content, 'text/html');
+
+                            // 获取所有表格（多个季度）
+                            const tables = doc.querySelectorAll('table.comm.tzxq');
+                            if (tables.length === 0) {
+                                resolve([]);
+                                return;
+                            }
+
+                            // 解析最新一期（第一个表格）
+                            const latestTable = tables[0];
+                            const latestRows = latestTable.querySelectorAll('tbody tr');
+                            const latestHoldings = new Map();
+
+                            latestRows.forEach(row => {
+                                const cells = row.querySelectorAll('td');
+                                if (cells.length >= 7) {
+                                    const stockCode = cells[1].textContent.trim();
+                                    const stockName = cells[2].textContent.trim();
+                                    const ratio = cells[6].textContent.trim();
+
+                                    // 解析股票代码，提取市场和代码
+                                    const codeLink = cells[1].querySelector('a');
+                                    let secid = '';
+                                    if (codeLink) {
+                                        const href = codeLink.getAttribute('href');
+                                        const match = href.match(/\/r\/(\d+\.\d+)/);
+                                        if (match) {
+                                            secid = match[1];
+                                        }
+                                    }
+
+                                    latestHoldings.set(stockCode, {
+                                        code: stockCode,
+                                        name: stockName,
+                                        ratio: ratio,
+                                        ratioNum: parseFloat(ratio.replace('%', '')),
+                                        secid: secid
+                                    });
+                                }
+                            });
+
+                            // 解析上一期（第二个表格，如果存在）
+                            const previousHoldings = new Map();
+                            if (tables.length > 1) {
+                                const previousTable = tables[1];
+                                const previousRows = previousTable.querySelectorAll('tbody tr');
+
+                                previousRows.forEach(row => {
+                                    const cells = row.querySelectorAll('td');
+                                    if (cells.length >= 5) {
+                                        const stockCode = cells[1].textContent.trim();
+                                        const ratio = cells[4].textContent.trim();
+                                        previousHoldings.set(stockCode, parseFloat(ratio.replace('%', '')));
+                                    }
+                                });
+                            }
+
+                            // 计算变化
+                            const holdings = [];
+                            latestHoldings.forEach((item) => {
+                                const previousRatio = previousHoldings.get(item.code);
+                                let change = null;
+                                if (previousRatio !== undefined) {
+                                    change = (item.ratioNum - previousRatio).toFixed(2);
+                                }
+
+                                holdings.push({
+                                    ...item,
+                                    change: change
+                                });
+                            });
+
+                            resolve(holdings);
+                        } else {
+                            resolve([]);
+                        }
+                    } catch (e) {
+                        console.error('解析持仓数据失败:', e);
+                        resolve([]);
+                    }
+                };
+
+                script.onerror = () => {
+                    window.apidata = originalApidata;
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve([]);
+                };
+
+                script.src = `https://fundf10.eastmoney.com/FundArchivesDatas.aspx?type=jjcc&code=${code}&topline=10&_=${Date.now()}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (script.parentNode) {
+                        document.body.removeChild(script);
+                    }
+                    resolve([]);
+                }, 10000);
+            });
+        }
+
+        // 获取股票实时涨跌幅和行业
+        async function getStockInfo(secid) {
+            try {
+                const response = await fetch(`https://push2.eastmoney.com/api/qt/stock/get?secid=${secid}&fields=f170,f127`);
+                const data = await response.json();
+                if (data && data.data) {
+                    return {
+                        change: data.data.f170 !== undefined ? (data.data.f170 / 100).toFixed(2) : null,
+                        industry: data.data.f127 || null
+                    };
+                }
+            } catch (e) {
+                console.error('获取股票信息失败:', e);
+            }
+            return { change: null, industry: null };
+        }
+
+        // 持仓数据缓存
+        let holdingsCache = {};
+
+        // 获取基金资产配置数据
+        async function getAssetAllocation(code) {
+            // 尝试多个CORS代理
+            const proxies = [
+                'https://api.allorigins.win/raw?url=',
+                'https://corsproxy.io/?',
+            ];
+
+            for (const proxyUrl of proxies) {
+                try {
+                    const targetUrl = encodeURIComponent(`http://fundf10.eastmoney.com/zcpz_${code}.html`);
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8秒超时
+
+                    const response = await fetch(proxyUrl + targetUrl, {
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        console.warn(`代理 ${proxyUrl} 返回 ${response.status}`);
+                        continue;
+                    }
+
+                    const html = await response.text();
+
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // 查找资产配置表格
+                    const table = doc.querySelector('table.comm.tzxq');
+                    if (!table) {
+                        console.warn('未找到资产配置表格');
+                        continue;
+                    }
+
+                    // 获取第一行数据（最新一期）
+                    const firstRow = table.querySelector('tbody tr');
+                    if (!firstRow) {
+                        console.warn('表格中没有数据行');
+                        continue;
+                    }
+
+                    const cells = firstRow.querySelectorAll('td');
+                    if (cells.length >= 4) {
+                        const date = cells[0].textContent.trim();
+                        const stock = cells[1].textContent.trim();
+                        const bond = cells[2].textContent.trim();
+                        const cash = cells[3].textContent.trim();
+
+                        const result = {
+                            date,
+                            stock: parseFloat(stock.replace('%', '')) || 0,
+                            bond: bond === '---' ? 0 : parseFloat(bond.replace('%', '')) || 0,
+                            cash: parseFloat(cash.replace('%', '')) || 0
+                        };
+
+                        console.log('资产配置数据获取成功:', result);
+                        return result;
+                    }
+                } catch (e) {
+                    console.warn(`代理 ${proxyUrl} 失败:`, e.message || e);
+                    continue;
+                }
+            }
+
+            console.error('所有代理都失败了');
+            return null;
+        }
+
+        // 资产配置缓存
+        let assetAllocationCache = {};
 
         // 获取净值确认日期（考虑15:00截止和周末）
         function getNavConfirmDate() {
@@ -2059,6 +2545,404 @@
 
         // 初始化图表交互
         setupChartInteraction();
+
+        // 持仓详情相关
+        let currentHoldingsTab = 'stocks';
+        let currentHoldingsCode = null;
+
+        // 显示持仓详情弹窗
+        async function showHoldingsModal(code) {
+            currentHoldingsCode = code;
+            currentHoldingsTab = 'stocks';
+            const data = fundDataCache[code];
+
+            document.getElementById('holdingsFundName').textContent = data ? data.name : code;
+            document.getElementById('tabStocks').classList.add('active');
+            document.getElementById('tabSectors').classList.remove('active');
+            document.getElementById('holdingsModal').classList.add('active');
+
+            // 显示加载中
+            document.getElementById('holdingsContent').innerHTML = '<div class="loading-hint">加载中...</div>';
+
+            // 加载重仓股数据
+            await loadStocksData(code);
+
+            // 预加载资产配置数据（后台加载，不阻塞）
+            if (!assetAllocationCache[code]) {
+                getAssetAllocation(code).then(result => {
+                    assetAllocationCache[code] = result;
+                });
+            }
+        }
+
+        // 隐藏持仓详情弹窗
+        function hideHoldingsModal() {
+            document.getElementById('holdingsModal').classList.remove('active');
+            currentHoldingsCode = null;
+        }
+
+        // 显示基金详情模态框
+        async function showFundDetailModal(index) {
+            const holding = holdings[index];
+            const data = fundDataCache[holding.code];
+            const calc = calculateProfit(holding);
+
+            // 计算总市值用于持仓占比
+            let totalValue = 0;
+            holdings.forEach(h => {
+                const c = calculateProfit(h);
+                totalValue += c.currentValue;
+            });
+            const positionRatio = totalValue > 0 ? (calc.currentValue / totalValue * 100) : 0;
+
+            // 显示模态框
+            document.getElementById('fundDetailName').textContent = data ? data.name : holding.code;
+            document.getElementById('fundDetailModal').classList.add('active');
+
+            // 先显示已有数据
+            const detailContent = document.getElementById('fundDetailContent');
+            detailContent.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">持仓市值</span>
+                    <span class="detail-value">¥${calc.currentValue.toFixed(2)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">持有份额</span>
+                    <span class="detail-value">${calc.shares.toFixed(2)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">持仓占比</span>
+                    <span class="detail-value">${positionRatio.toFixed(2)}%</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">持有收益</span>
+                    <span class="detail-value ${calc.profit >= 0 ? 'profit' : 'loss'}">
+                        ${calc.profit >= 0 ? '+' : ''}¥${calc.profit.toFixed(2)}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">持有收益率</span>
+                    <span class="detail-value ${calc.profitRate >= 0 ? 'profit' : 'loss'}">
+                        ${calc.profitRate >= 0 ? '+' : ''}${calc.profitRate.toFixed(2)}%
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">持仓成本</span>
+                    <span class="detail-value">¥${holding.buyNav.toFixed(4)}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">当日收益</span>
+                    <span class="detail-value ${calc.todayProfit >= 0 ? 'profit' : 'loss'}">
+                        ${calc.todayProfit >= 0 ? '+' : ''}¥${calc.todayProfit.toFixed(2)}
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">昨日收益</span>
+                    <span class="detail-value" id="yesterdayProfitValue">加载中...</span>
+                </div>
+            `;
+
+            // 异步获取昨日收益
+            calculateYesterdayProfit(holding, calc.shares);
+        }
+
+        // 计算昨日收益
+        async function calculateYesterdayProfit(holding, shares) {
+            try {
+                const data = fundDataCache[holding.code];
+                if (!data) {
+                    console.log('昨日收益计算：缺少数据', data);
+                    document.getElementById('yesterdayProfitValue').textContent = '暂无数据';
+                    return;
+                }
+
+                const yesterdayNav = parseFloat(data.dwjz); // 昨日净值（实际上是上一个交易日的收盘净值）
+
+                console.log('昨日收益计算开始:', {
+                    code: holding.code,
+                    navDate: data.navDate,
+                    gsz: data.gsz,
+                    dwjz: yesterdayNav,
+                    shares: shares
+                });
+
+                // data.navDate 是当前估值对应的日期
+                // data.dwjz 是上一个交易日的净值
+                // 我们需要找到 dwjz 的前一个交易日的净值
+
+                // 从 navDate 往前推，找到 dwjz 对应的日期
+                const navDate = new Date(data.navDate);
+
+                // dwjz 对应的日期应该是 navDate 的前一个交易日
+                const dwjzDate = new Date(navDate);
+                dwjzDate.setDate(dwjzDate.getDate() - 1);
+
+                // 如果 navDate 是周一，dwjz 对应的是上周五
+                if (navDate.getDay() === 1) {
+                    dwjzDate.setDate(dwjzDate.getDate() - 2); // 再往前推2天
+                }
+
+                // 现在找 dwjz 的前一个交易日
+                const dayBeforeDwjz = new Date(dwjzDate);
+                dayBeforeDwjz.setDate(dayBeforeDwjz.getDate() - 1);
+
+                // 如果 dwjzDate 是周一，前一个交易日是上周五
+                if (dwjzDate.getDay() === 1) {
+                    dayBeforeDwjz.setDate(dayBeforeDwjz.getDate() - 2);
+                }
+
+                const dateStr = dayBeforeDwjz.toISOString().slice(0, 10);
+
+                console.log('查询前一交易日净值:', {
+                    navDate: navDate.toISOString().slice(0, 10),
+                    dwjzDate: dwjzDate.toISOString().slice(0, 10),
+                    dayBeforeDwjz: dateStr,
+                    navDateDayOfWeek: navDate.getDay(),
+                    dwjzDateDayOfWeek: dwjzDate.getDay()
+                });
+
+                // 获取前一个交易日的净值
+                const dayBeforeYesterdayNav = await getHistoryNav(holding.code, dateStr);
+
+                console.log('前一交易日净值:', dayBeforeYesterdayNav);
+
+                if (dayBeforeYesterdayNav) {
+                    const yesterdayProfit = shares * (yesterdayNav - dayBeforeYesterdayNav);
+                    console.log('昨日收益计算结果:', {
+                        yesterdayNav: yesterdayNav,
+                        dayBeforeYesterdayNav: dayBeforeYesterdayNav,
+                        diff: yesterdayNav - dayBeforeYesterdayNav,
+                        yesterdayProfit: yesterdayProfit
+                    });
+                    const profitClass = yesterdayProfit >= 0 ? 'profit' : 'loss';
+                    document.getElementById('yesterdayProfitValue').innerHTML =
+                        `<span class="${profitClass}">${yesterdayProfit >= 0 ? '+' : ''}¥${yesterdayProfit.toFixed(2)}</span>`;
+                } else {
+                    console.log('未获取到前一交易日净值');
+                    document.getElementById('yesterdayProfitValue').textContent = '暂无数据';
+                }
+            } catch (error) {
+                console.error('计算昨日收益失败:', error);
+                document.getElementById('yesterdayProfitValue').textContent = '暂无数据';
+            }
+        }
+
+        // 隐藏基金详情模态框
+        function hideFundDetailModal() {
+            document.getElementById('fundDetailModal').classList.remove('active');
+        }
+
+        // 切换持仓标签
+        async function switchHoldingsTab(tab) {
+            currentHoldingsTab = tab;
+            document.getElementById('tabStocks').classList.toggle('active', tab === 'stocks');
+            document.getElementById('tabSectors').classList.toggle('active', tab === 'sectors');
+
+            if (tab === 'stocks') {
+                await loadStocksData(currentHoldingsCode);
+            } else {
+                await loadSectorsData(currentHoldingsCode);
+            }
+        }
+
+        // 加载重仓股数据
+        async function loadStocksData(code) {
+            document.getElementById('holdingsContent').innerHTML = '<div class="loading-hint">加载中...</div>';
+
+            if (!holdingsCache[code]) {
+                holdingsCache[code] = await getFundHoldings(code);
+            }
+
+            const holdings = holdingsCache[code];
+
+            if (!holdings || holdings.length === 0) {
+                document.getElementById('holdingsContent').innerHTML = '<div class="empty-hint">暂无持仓数据</div>';
+                return;
+            }
+
+            // 显示表头和数据
+            let html = `
+                <div class="holdings-header">
+                    <div class="holdings-header-left">股票简称（代码）</div>
+                    <div class="holdings-header-right">
+                        <div class="holdings-header-change">涨跌幅</div>
+                        <div class="holdings-header-ratio">持仓占比</div>
+                        <div class="holdings-header-diff">较上季度</div>
+                    </div>
+                </div>
+                <ul class="holdings-list">
+                    ${holdings.map((item, index) => {
+                        let diffText = '--';
+                        let diffClass = '';
+                        if (item.change !== null) {
+                            const changeNum = parseFloat(item.change);
+                            if (changeNum > 0) {
+                                diffText = `+${item.change}%`;
+                                diffClass = 'profit';
+                            } else if (changeNum < 0) {
+                                diffText = `${item.change}%`;
+                                diffClass = 'loss';
+                            } else {
+                                diffText = '0%';
+                            }
+                        } else {
+                            diffText = '新进';
+                            diffClass = 'profit';
+                        }
+
+                        return `
+                            <li class="holdings-item">
+                                <div class="holdings-item-left">
+                                    <div class="holdings-item-name">${index + 1}. ${item.name}</div>
+                                    <div class="holdings-item-code">
+                                        ${item.code}
+                                        <span class="holdings-item-industry" id="industry_${item.code}">--</span>
+                                    </div>
+                                </div>
+                                <div class="holdings-item-right">
+                                    <div class="holdings-item-change" id="change_${item.code}">--</div>
+                                    <div class="holdings-item-ratio">${item.ratio}</div>
+                                    <div class="holdings-item-diff ${diffClass}">${diffText}</div>
+                                </div>
+                            </li>
+                        `;
+                    }).join('')}
+                </ul>
+            `;
+
+            document.getElementById('holdingsContent').innerHTML = html;
+
+            // 异步加载涨跌幅和行业
+            holdings.forEach(async (item) => {
+                if (item.secid) {
+                    const info = await getStockInfo(item.secid);
+
+                    // 更新涨跌幅
+                    const changeEl = document.getElementById(`change_${item.code}`);
+                    if (changeEl && info.change !== null) {
+                        const changeNum = parseFloat(info.change);
+                        const changeClass = changeNum >= 0 ? 'profit' : 'loss';
+                        changeEl.textContent = `${changeNum >= 0 ? '+' : ''}${info.change}%`;
+                        changeEl.className = `holdings-item-change ${changeClass}`;
+                    }
+
+                    // 更新行业
+                    const industryEl = document.getElementById(`industry_${item.code}`);
+                    if (industryEl && info.industry) {
+                        industryEl.textContent = info.industry;
+                    }
+                }
+            });
+        }
+
+        // 加载资产配置数据
+        async function loadSectorsData(code, forceReload = false) {
+            const contentEl = document.getElementById('holdingsContent');
+            contentEl.innerHTML = '<div class="loading-hint">加载资产配置数据中，请稍候...</div>';
+
+            // 检查缓存
+            if (forceReload || !assetAllocationCache[code]) {
+                assetAllocationCache[code] = await getAssetAllocation(code);
+            }
+
+            const allocation = assetAllocationCache[code];
+
+            if (!allocation) {
+                contentEl.innerHTML = `
+                    <div class="empty-hint">
+                        <div>暂无资产配置数据</div>
+                        <button onclick="loadSectorsData('${code}', true)" style="margin-top: 12px; padding: 8px 16px; background: #667eea; color: #fff; border: none; border-radius: 6px; cursor: pointer;">
+                            重试
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // 计算其他资产占比
+            const other = Math.max(0, 100 - allocation.stock - allocation.bond - allocation.cash);
+
+            // 准备饼图数据
+            const pieData = [
+                { label: '股票', value: allocation.stock, color: '#667eea' },
+                { label: '债券', value: allocation.bond, color: '#f093fb' },
+                { label: '现金', value: allocation.cash, color: '#4facfe' },
+                { label: '其他', value: other, color: '#43e97b' }
+            ].filter(item => item.value > 0);
+
+            // 绘制饼图
+            const html = `
+                <div class="pie-chart-container">
+                    <canvas id="pieChart" width="200" height="200" class="pie-chart"></canvas>
+                    <div class="pie-legend">
+                        ${pieData.map(item => `
+                            <div class="pie-legend-item">
+                                <div class="pie-legend-label">
+                                    <div class="pie-legend-color" style="background: ${item.color}"></div>
+                                    <span>${item.label}</span>
+                                </div>
+                                <div class="pie-legend-value">${item.value.toFixed(2)}%</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="margin-top: 16px; padding: 12px; background: #f5f5f5; border-radius: 8px; font-size: 12px; color: #666; text-align: center;">
+                        数据截至：${allocation.date}
+                    </div>
+                </div>
+            `;
+
+            contentEl.innerHTML = html;
+
+            // 延迟绘制饼图，确保canvas已渲染
+            setTimeout(() => {
+                drawPieChart(pieData);
+            }, 50);
+        }
+
+        // 绘制饼图
+        function drawPieChart(data) {
+            const canvas = document.getElementById('pieChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const centerX = 100;
+            const centerY = 100;
+            const radius = 80;
+
+            let currentAngle = -Math.PI / 2; // 从顶部开始
+
+            data.forEach(item => {
+                const sliceAngle = (item.value / 100) * 2 * Math.PI;
+
+                // 绘制扇形
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.fill();
+
+                // 绘制边框
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                currentAngle += sliceAngle;
+            });
+
+            // 绘制中心白色圆（环形图效果）
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+        }
+
+        // 点击遮罩关闭持仓弹窗
+        document.getElementById('holdingsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'holdingsModal') {
+                hideHoldingsModal();
+            }
+        });
     </script>
 </body>
 </html>
