@@ -457,7 +457,7 @@
 
         .chart-tab {
             flex: 1;
-            padding: 8px 12px;
+            padding: 6px 4px;
             border: 1px solid #ddd;
             border-radius: 6px;
             background: #fff;
@@ -726,7 +726,7 @@
         <h1>我的基金</h1>
         <div class="summary">
             <div class="summary-item">
-                <div class="summary-label">持仓市值</div>
+                <div class="summary-label">持有金额</div>
                 <div class="summary-value" id="totalValue">--</div>
             </div>
             <div class="summary-item">
@@ -806,8 +806,12 @@
                 <button class="chart-close" onclick="hideChartModal()">&times;</button>
             </div>
             <div class="chart-tabs">
-                <button class="chart-tab active" id="tabToday" onclick="switchChartTab('today')">当日分时</button>
-                <button class="chart-tab" id="tabHistory" onclick="switchChartTab('history')">3个月走势</button>
+                <button class="chart-tab active" id="tabToday" onclick="switchChartTab('today')">分时</button>
+                <button class="chart-tab" id="tab1m" onclick="switchChartTab('1m')">1月</button>
+                <button class="chart-tab" id="tab3m" onclick="switchChartTab('3m')">3月</button>
+                <button class="chart-tab" id="tab6m" onclick="switchChartTab('6m')">6月</button>
+                <button class="chart-tab" id="tab1y" onclick="switchChartTab('1y')">1年</button>
+                <button class="chart-tab" id="tab3y" onclick="switchChartTab('3y')">3年</button>
             </div>
             <div class="chart-info">
                 <span id="chartCurrentRate">当前: --</span>
@@ -918,6 +922,7 @@
             const lastPoint = trendData[code].points[trendData[code].points.length - 1];
             if (!lastPoint || lastPoint.time !== time) {
                 trendData[code].points.push({ time, rate: parseFloat(rate) });
+                console.log(`[分时数据] 基金: ${code}, 时间: ${time}, 涨跌幅: ${rate}%`);
                 // 限制最多保存360个点（6小时，每分钟一个）
                 if (trendData[code].points.length > 360) {
                     trendData[code].points.shift();
@@ -996,6 +1001,126 @@
             });
         }
 
+        // 重仓股缓存（每天只需获取一次）
+        let fundHoldingsCache = {};
+
+        // 通过重仓股实时数据获取基金当天分时估值
+        async function getRealtimeMinuteData(code) {
+            try {
+                // 1. 获取基金重仓股（带缓存）
+                if (!fundHoldingsCache[code]) {
+                    fundHoldingsCache[code] = await getFundHoldings(code);
+                }
+                const fundHoldings = fundHoldingsCache[code];
+                if (!fundHoldings || fundHoldings.length === 0) {
+                    console.log(`[实时分时] ${code} 无重仓股数据`);
+                    return null;
+                }
+
+                // 过滤有secid和占比的A股持仓（排除港股等）
+                const validHoldings = fundHoldings.filter(h =>
+                    h.secid && h.ratioNum > 0 && /^[01]\.\d+$/.test(h.secid)
+                );
+                if (validHoldings.length === 0) {
+                    console.log(`[实时分时] ${code} 无有效A股持仓`);
+                    return null;
+                }
+
+                console.log(`[实时分时] ${code} 获取 ${validHoldings.length} 只重仓股分时数据...`);
+
+                // 2. 并行获取所有重仓股的分时数据（最多前10只）
+                const top = validHoldings.slice(0, 10);
+                const allTrends = {};
+                const promises = top.map(h =>
+                    fetchStockTrends(h.secid).then(data => {
+                        if (data) allTrends[h.secid] = data;
+                    })
+                );
+                await Promise.all(promises);
+
+                const availableHoldings = top.filter(h => allTrends[h.secid]);
+                if (availableHoldings.length === 0) {
+                    console.log(`[实时分时] ${code} 所有重仓股分时数据获取失败`);
+                    return null;
+                }
+
+                // 3. 计算总占比用于归一化
+                const totalRatio = availableHoldings.reduce((sum, h) => sum + h.ratioNum, 0);
+
+                // 4. 以数据点最多的股票作为时间轴基准
+                let maxLen = 0;
+                let baseSecid = '';
+                for (const h of availableHoldings) {
+                    if (allTrends[h.secid].length > maxLen) {
+                        maxLen = allTrends[h.secid].length;
+                        baseSecid = h.secid;
+                    }
+                }
+
+                const timePoints = allTrends[baseSecid].map(t => t.time);
+                const points = timePoints.map((time, i) => {
+                    let weightedRate = 0;
+                    availableHoldings.forEach(h => {
+                        const trends = allTrends[h.secid];
+                        // 用最近的可用数据点
+                        const idx = Math.min(i, trends.length - 1);
+                        weightedRate += trends[idx].rate * (h.ratioNum / totalRatio);
+                    });
+                    return { time, rate: parseFloat(weightedRate.toFixed(2)) };
+                });
+
+                console.log(`[实时分时] ${code} 生成 ${points.length} 个分时数据点`);
+                return points;
+            } catch (e) {
+                console.error(`获取 ${code} 实时分时数据失败:`, e);
+                return null;
+            }
+        }
+
+        // 获取单只股票的分时涨跌幅数据
+        function fetchStockTrends(secid) {
+            return new Promise((resolve) => {
+                const callbackName = `stockTrend_${secid.replace('.', '_')}_${Date.now()}`;
+                const script = document.createElement('script');
+
+                window[callbackName] = (data) => {
+                    delete window[callbackName];
+                    if (script.parentNode) document.body.removeChild(script);
+
+                    if (data && data.data && data.data.trends) {
+                        const preClose = parseFloat(data.data.preClose);
+                        const points = data.data.trends.map(trend => {
+                            const parts = trend.split(',');
+                            const time = parts[0].split(' ')[1];
+                            const price = parseFloat(parts[2]); // 收盘价
+                            const rate = ((price - preClose) / preClose * 100);
+                            return { time, rate: parseFloat(rate.toFixed(2)) };
+                        });
+                        resolve(points);
+                    } else {
+                        resolve(null);
+                    }
+                };
+
+                script.onerror = () => {
+                    delete window[callbackName];
+                    if (script.parentNode) document.body.removeChild(script);
+                    resolve(null);
+                };
+
+                script.src = `https://push2.eastmoney.com/api/qt/stock/trends2/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56,f57,f58&iscr=0&iscca=0&cb=${callbackName}`;
+                document.body.appendChild(script);
+
+                setTimeout(() => {
+                    if (window[callbackName]) {
+                        delete window[callbackName];
+                        if (script.parentNode) document.body.removeChild(script);
+                        resolve(null);
+                    }
+                }, 10000);
+            });
+        }
+
         // 获取真实净值（收盘后使用）
         async function getRealNav(code) {
             return new Promise((resolve) => {
@@ -1064,7 +1189,13 @@
                     const estimateData = await getFundEstimate(holding.code);
                     fundDataCache[holding.code] = estimateData;
 
-                    // 记录趋势数据点
+                    console.log(`[API数据] 基金: ${holding.code} (${estimateData.name})`);
+                    console.log(`  估值时间: ${estimateData.gztime}`);
+                    console.log(`  估值涨跌幅: ${estimateData.gszzl}%`);
+                    console.log(`  估值净值: ${estimateData.gsz}`);
+                    console.log(`  昨日净值: ${estimateData.dwjz}`);
+
+                    // 记录当前趋势数据点
                     if (estimateData.gztime && estimateData.gszzl) {
                         const time = estimateData.gztime.split(' ')[1]; // 提取时间部分 HH:MM
                         recordTrendPoint(holding.code, estimateData.gszzl, time);
@@ -1091,6 +1222,13 @@
             renderList();
             updateSummary();
 
+            // 如果分时图弹窗正在显示，重绘图表
+            if (currentChartCode && document.getElementById('chartModal').classList.contains('active')) {
+                if (currentChartTab === 'today') {
+                    drawFullChart(currentChartCode);
+                }
+            }
+
             document.getElementById('updateTime').textContent =
                 `更新时间: ${new Date().toLocaleTimeString()}`;
         }
@@ -1099,14 +1237,26 @@
         function calculateProfit(holding) {
             const data = fundDataCache[holding.code];
             if (!data) {
-                return { currentValue: 0, profit: 0, profitRate: 0, todayProfit: 0 };
+                // 无数据时返回存储的持有金额
+                const fallbackValue = holding.holdingValue || (holding.amount + 0);
+                return { currentValue: fallbackValue, profit: 0, profitRate: 0, todayProfit: 0 };
             }
 
-            const shares = holding.amount / holding.buyNav; // 持有份额
-            const currentNav = parseFloat(data.gsz); // 当前估值
+            const shares = holding.shares || (holding.amount / holding.buyNav); // 持有份额
+            const currentNav = parseFloat(data.gsz); // 当前估值/净值
             const yesterdayNav = parseFloat(data.dwjz); // 昨日净值
 
-            const currentValue = shares * currentNav; // 当前市值
+            let currentValue;
+            if (data.isReal) {
+                // 收盘后有真实净值，用真实净值计算并回写
+                currentValue = shares * currentNav;
+                holding.holdingValue = currentValue;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(holdings));
+            } else {
+                // 盘中使用存储的持有金额，保持不变
+                currentValue = holding.holdingValue || (shares * currentNav);
+            }
+
             const profit = currentValue - holding.amount; // 累计收益
             const profitRate = (profit / holding.amount) * 100; // 收益率
             const todayProfit = shares * (currentNav - yesterdayNav); // 今日收益
@@ -1159,7 +1309,7 @@
                         </div>
                         <div class="fund-details">
                             <div class="fund-detail-item">
-                                <span>持仓市值</span>
+                                <span>持有金额</span>
                                 <span>${calc.currentValue.toFixed(2)}</span>
                             </div>
                             <div class="fund-detail-item">
@@ -1175,8 +1325,8 @@
                                 <span>${calc.currentNav ? calc.currentNav.toFixed(4) : '--'}</span>
                             </div>
                             <div class="fund-detail-item">
-                                <span>买入金额</span>
-                                <span>${holding.amount.toFixed(2)}</span>
+                                <span>昨日净值</span>
+                                <span>${data ? parseFloat(data.dwjz).toFixed(4) : '--'}</span>
                             </div>
                             <div class="fund-detail-item">
                                 <span>买入净值</span>
@@ -1355,6 +1505,8 @@
                 code,
                 amount: costAmount,  // 存储成本金额
                 buyNav: buyNav,      // 存储买入均价
+                shares: shares,      // 存储持有份额
+                holdingValue: holdingValue, // 存储用户输入的持有金额
                 buyDate: new Date().toISOString().split('T')[0]
             };
 
@@ -1470,8 +1622,8 @@
             });
         }
 
-        // 获取3个月历史净值数据
-        async function getHistoryNavList(code) {
+        // 获取单页历史净值
+        function fetchHistoryNavPage(code, page, sdate, edate) {
             return new Promise((resolve) => {
                 const script = document.createElement('script');
                 const originalApidata = window.apidata;
@@ -1500,13 +1652,14 @@
                                 }
                             });
 
-                            resolve(result.reverse()); // 按时间正序
+                            const pages = data.pages || 1;
+                            resolve({ items: result, pages });
                         } else {
-                            resolve([]);
+                            resolve({ items: [], pages: 1 });
                         }
                     } catch (e) {
                         console.error('解析历史净值失败:', e);
-                        resolve([]);
+                        resolve({ items: [], pages: 1 });
                     }
                 };
 
@@ -1515,20 +1668,41 @@
                     if (script.parentNode) {
                         document.body.removeChild(script);
                     }
-                    resolve([]);
+                    resolve({ items: [], pages: 1 });
                 };
 
-                // 获取90个交易日数据（约3个月）
-                script.src = `https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code=${code}&page=1&per=90&_=${Date.now()}`;
+                script.src = `https://fundf10.eastmoney.com/F10DataApi.aspx?type=lsjz&code=${code}&page=${page}&sdate=${sdate}&edate=${edate}&per=20&_=${Date.now()}`;
                 document.body.appendChild(script);
 
                 setTimeout(() => {
                     if (script.parentNode) {
                         document.body.removeChild(script);
                     }
-                    resolve([]);
+                    resolve({ items: [], pages: 1 });
                 }, 15000);
             });
+        }
+
+        // 获取历史净值数据（分页）
+        async function getHistoryNavList(code, months = 6) {
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setMonth(startDate.getMonth() - months);
+            const sdate = startDate.toISOString().split('T')[0];
+            const edate = endDate.toISOString().split('T')[0];
+
+            // 先请求第1页，获取总页数
+            const first = await fetchHistoryNavPage(code, 1, sdate, edate);
+            let allItems = first.items;
+            const totalPages = first.pages;
+
+            // 请求剩余页
+            for (let p = 2; p <= totalPages; p++) {
+                const page = await fetchHistoryNavPage(code, p, sdate, edate);
+                allItems = allItems.concat(page.items);
+            }
+
+            return allItems.reverse(); // 按时间正序
         }
 
         // 历史数据缓存
@@ -1835,7 +2009,7 @@
 
             // 计算新的平均成本
             // 原有份额
-            const oldShares = holding.amount / holding.buyNav;
+            const oldShares = holding.shares || (holding.amount / holding.buyNav);
             // 新增份额
             const newShares = amount / nav;
             // 总份额
@@ -1848,6 +2022,8 @@
             // 更新持仓
             holding.amount = totalAmount;
             holding.buyNav = newAvgNav;
+            holding.shares = totalShares;
+            holding.holdingValue = (holding.holdingValue || 0) + amount; // 累加持有金额
 
             // 记录加仓历史（可选）
             if (!holding.history) {
@@ -1872,12 +2048,28 @@
             }, 1000);
         }
 
-        // 自动刷新（每分钟）
+        // 判断当前是否为交易时间
+        function isTradingTime() {
+            const now = new Date();
+            const day = now.getDay();
+            if (day === 0 || day === 6) return false; // 周末
+            const hhmm = now.getHours() * 100 + now.getMinutes();
+            return (hhmm >= 930 && hhmm <= 1130) || (hhmm >= 1300 && hhmm <= 1500);
+        }
+
+        // 盘中自动刷新（每30秒采集分时数据点）
         setInterval(() => {
-            if (holdings.length > 0) {
+            if (holdings.length > 0 && isTradingTime()) {
                 refreshAll();
             }
-        }, 60000);
+        }, 30000);
+
+        // 非盘中低频刷新（每5分钟）
+        setInterval(() => {
+            if (holdings.length > 0 && !isTradingTime()) {
+                refreshAll();
+            }
+        }, 300000);
 
         // 绘制迷你分时图
         async function drawMiniChart(code) {
@@ -2040,22 +2232,29 @@
             currentChartTab = 'today';
             const data = fundDataCache[code];
             document.getElementById('chartTitle').textContent = data ? data.name : code;
+            ['tabToday', 'tab1m', 'tab3m', 'tab6m', 'tab1y', 'tab3y'].forEach(id =>
+                document.getElementById(id).classList.remove('active'));
             document.getElementById('tabToday').classList.add('active');
-            document.getElementById('tabHistory').classList.remove('active');
             document.getElementById('chartModal').classList.add('active');
             drawFullChart(code);
         }
 
+        // 周期对应月数
+        const periodMonths = { '1m': 1, '3m': 3, '6m': 6, '1y': 12, '3y': 36 };
+        const periodLabels = { '1m': '1月', '3m': '3月', '6m': '6月', '1y': '1年', '3y': '3年' };
+
         // 切换图表标签
         async function switchChartTab(tab) {
             currentChartTab = tab;
-            document.getElementById('tabToday').classList.toggle('active', tab === 'today');
-            document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+            const allTabs = ['tabToday', 'tab1m', 'tab3m', 'tab6m', 'tab1y', 'tab3y'];
+            const tabIdMap = { 'today': 'tabToday', '1m': 'tab1m', '3m': 'tab3m', '6m': 'tab6m', '1y': 'tab1y', '3y': 'tab3y' };
+            allTabs.forEach(id => document.getElementById(id).classList.remove('active'));
+            document.getElementById(tabIdMap[tab]).classList.add('active');
 
-            if (tab === 'history') {
-                await drawHistoryChart(currentChartCode);
-            } else {
+            if (tab === 'today') {
                 drawFullChart(currentChartCode);
+            } else {
+                await drawHistoryChart(currentChartCode, periodMonths[tab], periodLabels[tab]);
             }
         }
 
@@ -2095,7 +2294,7 @@
             const noDataHint = document.getElementById('noDataHint');
 
             if (!data || data.points.length < 2) {
-                noDataHint.textContent = '暂无分时数据';
+                noDataHint.textContent = '分时数据采集中，请保持页面打开，每分钟自动采集一个数据点';
                 noDataHint.style.display = 'block';
                 document.getElementById('chartCurrentRate').textContent = '当前: --';
                 document.getElementById('chartTime').textContent = '时间: --';
@@ -2164,13 +2363,41 @@
             ctx.lineTo(width - padding.right, zeroY);
             ctx.stroke();
 
+            // 时间转换函数：将 HH:MM 格式的时间转换为分钟数（从 09:30 开始）
+            const timeToMinutes = (timeStr) => {
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                const totalMinutes = hours * 60 + minutes;
+                const startMinutes = 9 * 60 + 30; // 09:30
+                return totalMinutes - startMinutes;
+            };
+
+            // 交易时间总分钟数：09:30-11:30 (120分钟) + 13:00-15:00 (120分钟) = 240分钟
+            const totalTradingMinutes = 240;
+
+            // 将时间转换为 X 轴坐标
+            const getXPosition = (timeStr) => {
+                const minutes = timeToMinutes(timeStr);
+                let tradingMinutes;
+
+                if (minutes <= 120) {
+                    // 上午时段 09:30-11:30
+                    tradingMinutes = minutes;
+                } else {
+                    // 下午时段 13:00-15:00
+                    // 13:00 对应 210 分钟，需要减去中午休市的 90 分钟
+                    tradingMinutes = 120 + (minutes - 210);
+                }
+
+                return padding.left + (tradingMinutes / totalTradingMinutes) * chartWidth;
+            };
+
             // 绘制趋势线
             ctx.strokeStyle = lastPoint.rate >= 0 ? '#e74c3c' : '#2ecc71';
             ctx.lineWidth = 2;
             ctx.beginPath();
 
             points.forEach((point, i) => {
-                const x = padding.left + (i / (points.length - 1)) * chartWidth;
+                const x = getXPosition(point.time);
                 const y = padding.top + ((absMax - point.rate) / range) * chartHeight;
                 if (i === 0) {
                     ctx.moveTo(x, y);
@@ -2195,7 +2422,7 @@
             ctx.fillStyle = gradient;
             ctx.beginPath();
             points.forEach((point, i) => {
-                const x = padding.left + (i / (points.length - 1)) * chartWidth;
+                const x = getXPosition(point.time);
                 const y = padding.top + ((absMax - point.rate) / range) * chartHeight;
                 if (i === 0) {
                     ctx.moveTo(x, y);
@@ -2203,14 +2430,13 @@
                     ctx.lineTo(x, y);
                 }
             });
-            const lastX = padding.left + chartWidth;
-            ctx.lineTo(lastX, zeroY);
-            ctx.lineTo(padding.left, zeroY);
+            ctx.lineTo(getXPosition(lastPoint.time), zeroY);
+            ctx.lineTo(getXPosition(points[0].time), zeroY);
             ctx.closePath();
             ctx.fill();
 
             // 绘制最后一个点
-            const lastPointX = padding.left + chartWidth;
+            const lastPointX = getXPosition(lastPoint.time);
             const lastPointY = padding.top + ((absMax - lastPoint.rate) / range) * chartHeight;
             ctx.fillStyle = lastPoint.rate >= 0 ? '#e74c3c' : '#2ecc71';
             ctx.beginPath();
@@ -2234,8 +2460,8 @@
         // 当日分时图参数
         let currentTodayChartParams = null;
 
-        // 绘制3个月历史走势图
-        async function drawHistoryChart(code) {
+        // 绘制历史走势图
+        async function drawHistoryChart(code, months = 6, label = '6月') {
             const canvas = document.getElementById('chartCanvas');
             const ctx = canvas.getContext('2d');
             const wrapper = canvas.parentElement;
@@ -2259,11 +2485,12 @@
             noDataHint.style.display = 'block';
 
             // 获取历史数据
-            if (!historyDataCache[code]) {
-                historyDataCache[code] = await getHistoryNavList(code);
+            const cacheKey = `${code}_${months}`;
+            if (!historyDataCache[cacheKey]) {
+                historyDataCache[cacheKey] = await getHistoryNavList(code, months);
             }
 
-            const historyData = historyDataCache[code];
+            const historyData = historyDataCache[cacheKey];
 
             if (!historyData || historyData.length < 2) {
                 noDataHint.textContent = '暂无历史数据';
@@ -2274,9 +2501,18 @@
 
             noDataHint.style.display = 'none';
 
+            // 获取成本价
+            const holding = holdings.find(h => h.code === code);
+            const costNav = holding ? holding.buyNav : null;
+
             const navs = historyData.map(d => d.nav);
-            const minNav = Math.min(...navs);
-            const maxNav = Math.max(...navs);
+            let minNav = Math.min(...navs);
+            let maxNav = Math.max(...navs);
+            // 将成本价纳入Y轴范围
+            if (costNav) {
+                minNav = Math.min(minNav, costNav);
+                maxNav = Math.max(maxNav, costNav);
+            }
             const range = maxNav - minNav || 0.01;
 
             // 计算3个月涨跌幅
@@ -2289,7 +2525,7 @@
             document.getElementById('chartCurrentRate').innerHTML =
                 `最新净值: <span style="font-weight:600">${lastNav.toFixed(4)}</span>`;
             document.getElementById('chartTime').innerHTML =
-                `3月涨幅: <span class="${changeClass}">${totalChange >= 0 ? '+' : ''}${totalChange}%</span>`;
+                `${label}涨幅: <span class="${changeClass}">${totalChange >= 0 ? '+' : ''}${totalChange}%</span>`;
 
             // 绘制网格和Y轴标签
             ctx.strokeStyle = '#eee';
@@ -2316,11 +2552,17 @@
             // 绘制X轴日期标签
             ctx.textAlign = 'center';
             const dateCount = historyData.length;
+            // 判断数据是否跨年
+            const firstYear = historyData[0].date.slice(0, 4);
+            const lastYear = historyData[historyData.length - 1].date.slice(0, 4);
+            const crossYear = firstYear !== lastYear;
             const labelIndices = [0, Math.floor(dateCount / 3), Math.floor(dateCount * 2 / 3), dateCount - 1];
             labelIndices.forEach(idx => {
                 if (idx < dateCount) {
                     const x = padding.left + (idx / (dateCount - 1)) * chartWidth;
-                    const dateStr = historyData[idx].date.slice(5); // MM-DD
+                    const dateStr = crossYear
+                        ? historyData[idx].date.slice(2) // YY-MM-DD
+                        : historyData[idx].date.slice(5); // MM-DD
                     ctx.fillText(dateStr, x, height - 10);
                 }
             });
@@ -2362,6 +2604,25 @@
             ctx.closePath();
             ctx.fill();
 
+            // 绘制成本价虚线
+            if (costNav && costNav >= minNav && costNav <= maxNav) {
+                const costY = padding.top + ((maxNav - costNav) / range) * chartHeight;
+                ctx.strokeStyle = '#ff9800';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 3]);
+                ctx.beginPath();
+                ctx.moveTo(padding.left, costY);
+                ctx.lineTo(width - padding.right, costY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 标注成本价文字
+                ctx.fillStyle = '#ff9800';
+                ctx.font = '10px -apple-system';
+                ctx.textAlign = 'left';
+                ctx.fillText(`成本 ${costNav.toFixed(4)}`, padding.left + 2, costY - 4);
+            }
+
             // 绘制最后一个点
             const lastPointX = padding.left + chartWidth;
             const lastPointY = padding.top + ((maxNav - lastNav) / range) * chartHeight;
@@ -2402,7 +2663,7 @@
                 const y = clientY - rect.top;
 
                 // 根据当前标签页选择参数
-                if (currentChartTab === 'history') {
+                if (currentChartTab !== 'today') {
                     if (!currentHistoryChartParams) {
                         crosshair.style.display = 'none';
                         tooltip.style.display = 'none';
@@ -2483,14 +2744,43 @@
                     return;
                 }
 
-                // 计算对应的数据点索引
+                // 时间转换函数
+                const timeToMinutes = (timeStr) => {
+                    const [hours, minutes] = timeStr.split(':').map(Number);
+                    const totalMinutes = hours * 60 + minutes;
+                    const startMinutes = 9 * 60 + 30;
+                    return totalMinutes - startMinutes;
+                };
+
+                const getXPosition = (timeStr) => {
+                    const minutes = timeToMinutes(timeStr);
+                    let tradingMinutes;
+                    if (minutes <= 120) {
+                        tradingMinutes = minutes;
+                    } else {
+                        tradingMinutes = 120 + (minutes - 210);
+                    }
+                    return padding.left + (tradingMinutes / 240) * chartWidth;
+                };
+
+                // 找到最接近鼠标位置的数据点
                 const relativeX = x - padding.left;
-                const index = Math.round((relativeX / chartWidth) * (data.length - 1));
-                const clampedIndex = Math.max(0, Math.min(data.length - 1, index));
-                const item = data[clampedIndex];
+                let closestIndex = 0;
+                let minDistance = Infinity;
+
+                data.forEach((point, i) => {
+                    const pointX = getXPosition(point.time) - padding.left;
+                    const distance = Math.abs(pointX - relativeX);
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        closestIndex = i;
+                    }
+                });
+
+                const item = data[closestIndex];
 
                 // 计算数据点的精确位置
-                const pointX = padding.left + (clampedIndex / (data.length - 1)) * chartWidth;
+                const pointX = getXPosition(item.time);
                 const pointY = padding.top + ((absMax - item.rate) / range) * chartHeight;
 
                 // 显示十字线
@@ -2603,7 +2893,7 @@
             const detailContent = document.getElementById('fundDetailContent');
             detailContent.innerHTML = `
                 <div class="detail-row">
-                    <span class="detail-label">持仓市值</span>
+                    <span class="detail-label">持有金额</span>
                     <span class="detail-value">¥${calc.currentValue.toFixed(2)}</span>
                 </div>
                 <div class="detail-row">
